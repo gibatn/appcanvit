@@ -1,547 +1,581 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>App Cân Vịt - Sổ Cân 5 Cột</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        * {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>App Cân Vịt - Sổ Cân 5 Cột</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* Thiết lập font và hành vi cuộn tối ưu cho điện thoại di động */
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
 
-        html, body {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            background-color: #f1f5f9;
-            color: #0f172a;
-            overscroll-behavior-y: none;
-        }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overscroll-behavior-y: none;
+    }
 
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
 
-        input[type="text"], input[type="number"], input[type="tel"], select {
-            font-size: 16px;
-        }
+    input[type="text"], input[type="number"], input[type="tel"], select {
+      font-size: 16px;
+    }
 
-        [hidden] {
-            display: none !important;
-        }
-    </style>
+    [hidden] {
+      display: none !important;
+    }
+  </style>
 </head>
 <body class="h-dvh flex flex-col overflow-hidden bg-slate-100">
 
-    <!-- THÔNG BÁO NHANH -->
-    <div id="toast" hidden class="fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-3.5 py-1.5 rounded-full text-xs font-extrabold pointer-events-none whitespace-nowrap">
-        Đã lưu
+  <!-- THÔNG BÁO NHANH -->
+  <div id="toast" hidden class="fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-3.5 py-1.5 rounded-full text-xs font-extrabold pointer-events-none whitespace-nowrap">
+    Đã lưu
+  </div>
+
+  <!-- KHUNG ỨNG DỤNG CHÍNH -->
+  <div class="flex flex-col h-full w-full max-w-lg mx-auto bg-slate-100">
+
+    <!-- =================================================================== -->
+    <!-- MÀN HÌNH 1: DANH SÁCH NHÓM & XE (MỞ APP THẤY NGAY)                  -->
+    <!-- =================================================================== -->
+    <div id="view-home" class="flex flex-col h-full">
+      <header class="bg-[#103c5c] text-white px-3 py-2.5 shrink-0 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h1 class="text-base font-black tracking-tight leading-tight">SỔ CÂN VỊT</h1>
+          <p class="text-[11px] text-blue-200 font-semibold truncate">Quản lý nhóm đợt cân & danh sách xe</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="openExitConfirmModal()"
+            class="px-2.5 py-2 rounded-xl bg-white/15 text-white font-extrabold text-xs active:bg-white/25">
+            Thoát
+          </button>
+          <button type="button" onclick="openCreateBatchModal()"
+            class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs active:bg-amber-500">
+            + TẠO NHÓM MỚI
+          </button>
+        </div>
+      </header>
+
+      <!-- Thanh thống kê tổng quan nhanh (Không tính lồng ở ngoài nhóm) -->
+      <div class="bg-white border-b border-slate-200 px-3 py-2 shrink-0 flex items-center justify-between text-xs">
+        <span class="font-bold text-slate-600">
+          Tổng: <strong id="home-total-batches" class="text-[#103c5c]">0</strong> nhóm • <strong id="home-total-trips" class="text-[#103c5c]">0</strong> xe
+        </span>
+        <span class="font-extrabold text-emerald-700 tabular-nums" id="home-total-summary">0.0 kg</span>
+      </div>
+
+      <!-- Danh sách nhóm & xe -->
+      <main id="home-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-3 min-h-0"></main>
     </div>
 
-    <!-- KHUNG ỨNG DỤNG CHÍNH -->
-    <div class="flex flex-col h-full w-full max-w-lg mx-auto bg-slate-100">
+    <!-- =================================================================== -->
+    <!-- MÀN HÌNH 2: SỔ CÂN 5 CỘT CHI TIẾT CỦA TỪNG XE                       -->
+    <!-- =================================================================== -->
+    <div id="view-weigh" hidden class="flex flex-col h-full">
 
-        <!-- =================================================================== -->
-        <!-- MÀN HÌNH 1: DANH SÁCH NHÓM & XE (MỞ APP THẤY NGAY)                  -->
-        <!-- =================================================================== -->
-        <div id="view-home" class="flex flex-col h-full">
-            <header class="bg-[#103c5c] text-white px-3 py-2.5 shrink-0 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                    <h1 class="text-base font-black tracking-tight leading-tight">SỔ CÂN VỊT</h1>
-                    <p class="text-[11px] text-blue-200 font-semibold truncate">Quản lý nhóm đợt cân & danh sách xe</p>
-                </div>
-                <button type="button" onclick="openCreateBatchModal()"
-                        class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 active:bg-amber-500">
-                    + TẠO NHÓM MỚI
-                </button>
-            </header>
+      <!-- 1. HEADER XANH ĐẬM -->
+      <header class="bg-[#103c5c] text-white shrink-0">
+        <div class="flex items-center justify-between px-2 py-1.5 gap-1">
+          <!-- Nút quay về Màn hình 1 -->
+          <button type="button" onclick="goHome()"
+            class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white text-xs font-black shrink-0 flex items-center gap-1 active:bg-white/25">
+            <span>← Nhóm</span>
+          </button>
 
-            <!-- Thanh thống kê tổng quan nhanh (Không tính lồng ở ngoài nhóm) -->
-            <div class="bg-white border-b border-slate-200 px-3 py-2 shrink-0 flex items-center justify-between text-xs">
-                <span class="font-bold text-slate-600">
-                    Tổng: <strong id="home-total-batches" class="text-[#103c5c]">0</strong> nhóm • <strong id="home-total-trips" class="text-[#103c5c]">0</strong> xe
-                </span>
-                <span class="font-extrabold text-emerald-700 tabular-nums" id="home-total-summary">0.0 kg</span>
+          <!-- Tên xe (Chạm để đổi tên / chuyển nhóm) -->
+          <button type="button" onclick="openRenameModal()" class="flex-1 min-w-0 text-left px-1.5 py-0.5">
+            <div id="ui-batch-tag" class="text-[9px] font-bold text-amber-300 leading-none truncate">Nhóm cân</div>
+            <div class="flex items-center gap-1">
+              <span id="ui-trip-name" class="text-sm font-black truncate leading-tight">Xe Vịt #1</span>
+              <span class="text-[10px] text-blue-200">✎</span>
+              <span id="ui-lock-icon" hidden class="text-[10px] bg-amber-400 text-slate-950 px-1 rounded font-black shrink-0">🔒</span>
+            </div>
+          </button>
+
+          <!-- Nút LƯU / Tính tiền -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btn-save-header" onclick="handleSaveToggle()"
+              class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-black">
+              LƯU
+            </button>
+            <button type="button" onclick="openSummaryModal()"
+              class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white text-[11px] font-extrabold active:bg-white/25">
+              Tính tiền
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 TAB CÂN ĐỘC LẬP -->
+        <div class="grid grid-cols-3 bg-[#0b2c44] text-xs font-extrabold">
+          <button type="button" id="tab-tare" onclick="switchTab('tare')"
+            class="py-1.5 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
+            <span>CÂN LỒNG</span>
+            <span id="badge-tare" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span>
+          </button>
+          <button type="button" id="tab-duck_y" onclick="switchTab('duck_y')"
+            class="py-1.5 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1">
+            <span>VỊT Y</span>
+            <span id="badge-duck_y" class="text-[10px] bg-white/20 px-1.5 rounded-full tabular-nums">0l</span>
+          </button>
+          <button type="button" id="tab-duck_d" onclick="switchTab('duck_d')"
+            class="py-1.5 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
+            <span>VỊT DẠT</span>
+            <span id="badge-duck_d" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 2. LƯỚI SỔ CÂN 5 CỘT (THẤY TRỌN 1 CÂY 5 MÃ KỂ CẢ KHI MỞ BÀN PHÍM) -->
+      <main id="grid-scroll-area" class="flex-1 overflow-y-auto p-1 min-h-0">
+        <div id="grid-cards" class="grid grid-cols-5 gap-1"></div>
+      </main>
+
+      <!-- 3. BẢNG ĐIỀU KHIỂN GỌN NHẸ PHÍA TRÊN BÀN PHÍM -->
+      <section class="bg-white border-t border-slate-300 px-2 pt-1 pb-1.5 shrink-0 space-y-1">
+
+        <!-- Hàng 1A: Điều khiển tab CÂN LỒNG (Mặc định 5l, 6l, 7l, 8l + ô nhập tay) -->
+        <div id="toolbar-tare" hidden class="space-y-0.5">
+          <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-1 rounded-lg border border-slate-200 text-[11px]">
+            <!-- Chọn nhanh 5l / 6l / 7l / 8l hoặc nhập tay -->
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button type="button" id="btn-tare-c5" onclick="setTarePerBatch(5)" class="px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]">5l</button>
+              <button type="button" id="btn-tare-c6" onclick="setTarePerBatch(6)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">6l</button>
+              <button type="button" id="btn-tare-c7" onclick="setTarePerBatch(7)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">7l</button>
+              <button type="button" id="btn-tare-c8" onclick="setTarePerBatch(8)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">8l</button>
+              <input id="input-tare-per-batch" type="tel" inputmode="numeric" value="5"
+                onfocus="guardFocus(this); this.select();"
+                oninput="updateTarePerBatch(this)"
+                class="w-7 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#103c5c]">
             </div>
 
-            <!-- Danh sách nhóm & xe -->
-            <main id="home-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-3 min-h-0"></main>
+            <!-- Bật/tắt ước tính -->
+            <button type="button" id="btn-tare-est" onclick="toggleTareEstimate()"
+              class="px-1.5 py-1 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300">
+              Ước tính: TẮT
+            </button>
+
+            <!-- Tổng số lồng cả xe -->
+            <div id="wrap-tare-total" class="flex items-center gap-0.5 shrink-0 opacity-50">
+              <span class="font-bold text-slate-600 text-[10px]">Tổng:</span>
+              <input id="input-tare-total-cages" type="tel" inputmode="numeric" value="200"
+                onfocus="guardFocus(this); this.select();"
+                oninput="updateTareTotalCages(this)"
+                class="w-11 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#d84315]">
+              <span class="text-[10px] font-bold text-slate-500">l</span>
+            </div>
+          </div>
+          <div id="ui-tare-note" class="text-center text-[10px] font-bold text-slate-500 truncate"></div>
         </div>
 
-        <!-- =================================================================== -->
-        <!-- MÀN HÌNH 2: SỔ CÂN 5 CỘT CHI TIẾT CỦA TỪNG XE                       -->
-        <!-- =================================================================== -->
-        <div id="view-weigh" hidden class="flex flex-col h-full">
+        <!-- Hàng 1B: Điều khiển tab VỊT Y & VỊT DẠT -->
+        <div id="toolbar-duck" class="space-y-0.5">
+          <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-1 rounded-lg border border-slate-200 text-[11px]">
+            <!-- Chọn số lồng/lần: 1 Lồng, 2 Lồng, 3 Lồng + ô nhập tay -->
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button type="button" id="btn-cages-1" onclick="setDuckCagesPerBatch(1)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">1 Lồng</button>
+              <button type="button" id="btn-cages-2" onclick="setDuckCagesPerBatch(2)" class="px-1.5 py-0.5 rounded font-extrabold border bg-emerald-700 text-white border-emerald-700">2 Lồng</button>
+              <button type="button" id="btn-cages-3" onclick="setDuckCagesPerBatch(3)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">3 Lồng</button>
+              <input id="input-cages-per-batch" type="tel" inputmode="numeric" value="2"
+                onfocus="guardFocus(this); this.select();"
+                oninput="handleCustomCagesInput(this)"
+                class="w-7 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-slate-900">
+            </div>
 
-            <!-- 1. HEADER XANH ĐẬM -->
-            <header class="bg-[#103c5c] text-white shrink-0">
-                <div class="flex items-center justify-between px-2 py-1.5 gap-1">
-                    <!-- Nút quay về Màn hình 1 -->
-                    <button type="button" onclick="goHome()"
-                            class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white text-xs font-black shrink-0 flex items-center gap-1 active:bg-white/25">
-                        <span>← Nhóm</span>
-                    </button>
-
-                    <!-- Tên xe (Chạm để đổi tên / chuyển nhóm) -->
-                    <button type="button" onclick="openRenameModal()" class="flex-1 min-w-0 text-left px-1.5 py-0.5">
-                        <div id="ui-batch-tag" class="text-[9px] font-bold text-amber-300 leading-none truncate">Nhóm cân</div>
-                        <div class="flex items-center gap-1">
-                            <span id="ui-trip-name" class="text-sm font-black truncate leading-tight">Xe Vịt #1</span>
-                            <span class="text-[10px] text-blue-200">✎</span>
-                            <span id="ui-lock-icon" hidden class="text-[10px] bg-amber-400 text-slate-950 px-1 rounded font-black shrink-0">🔒</span>
-                        </div>
-                    </button>
-
-                    <!-- Nút LƯU / Tính tiền -->
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" id="btn-save-header" onclick="handleSaveToggle()"
-                                class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-black">
-                            LƯU
-                        </button>
-                        <button type="button" onclick="openSummaryModal()"
-                                class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white text-[11px] font-extrabold active:bg-white/25">
-                            Tính tiền
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 3 TAB CÂN ĐỘC LẬP -->
-                <div class="grid grid-cols-3 bg-[#0b2c44] text-xs font-extrabold">
-                    <button type="button" id="tab-tare" onclick="switchTab('tare')"
-                            class="py-1.5 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
-                        <span>CÂN LỒNG</span>
-                        <span id="badge-tare" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span>
-                    </button>
-                    <button type="button" id="tab-duck_y" onclick="switchTab('duck_y')"
-                            class="py-1.5 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1">
-                        <span>VỊT Y</span>
-                        <span id="badge-duck_y" class="text-[10px] bg-white/20 px-1.5 rounded-full tabular-nums">0l</span>
-                    </button>
-                    <button type="button" id="tab-duck_d" onclick="switchTab('duck_d')"
-                            class="py-1.5 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
-                        <span>VỊT DẠT</span>
-                        <span id="badge-duck_d" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span>
-                    </button>
-                </div>
-            </header>
-
-            <!-- 2. LƯỚI SỔ CÂN 5 CỘT (THẤY TRỌN 1 CÂY 5 MÃ KỂ CẢ KHI MỞ BÀN PHÍM) -->
-            <main id="grid-scroll-area" class="flex-1 overflow-y-auto p-1 min-h-0">
-                <div id="grid-cards" class="grid grid-cols-5 gap-1"></div>
-            </main>
-
-            <!-- 3. BẢNG ĐIỀU KHIỂN GỌN NHẸ PHÍA TRÊN BÀN PHÍM -->
-            <section class="bg-white border-t border-slate-300 px-2 pt-1 pb-1.5 shrink-0 space-y-1">
-
-                <!-- Hàng 1A: Điều khiển tab CÂN LỒNG -->
-                <div id="toolbar-tare" hidden class="space-y-0.5">
-                    <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-1 rounded-lg border border-slate-200 text-[11px]">
-                        <!-- Chọn nhanh 1/2/3/5 lồng hoặc nhập tay -->
-                        <div class="flex items-center gap-0.5 shrink-0">
-                            <button type="button" id="btn-tare-c1" onclick="setTarePerBatch(1)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">1l</button>
-                            <button type="button" id="btn-tare-c2" onclick="setTarePerBatch(2)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">2l</button>
-                            <button type="button" id="btn-tare-c3" onclick="setTarePerBatch(3)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">3l</button>
-                            <button type="button" id="btn-tare-c5" onclick="setTarePerBatch(5)" class="px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]">5l</button>
-                            <input id="input-tare-per-batch" type="tel" inputmode="numeric" value="5"
-                                   onfocus="guardFocus(this); this.select();"
-                                   oninput="updateTarePerBatch(this)"
-                                   class="w-7 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#103c5c]">
-                        </div>
-
-                        <!-- Bật/tắt ước tính -->
-                        <button type="button" id="btn-tare-est" onclick="toggleTareEstimate()"
-                                class="px-1.5 py-1 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300">
-                            Ước tính: TẮT
-                        </button>
-
-                        <!-- Tổng số lồng cả xe -->
-                        <div id="wrap-tare-total" class="flex items-center gap-0.5 shrink-0 opacity-50">
-                            <span class="font-bold text-slate-600 text-[10px]">Tổng:</span>
-                            <input id="input-tare-total-cages" type="tel" inputmode="numeric" value="200"
-                                   onfocus="guardFocus(this); this.select();"
-                                   oninput="updateTareTotalCages(this)"
-                                   class="w-11 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#d84315]">
-                            <span class="text-[10px] font-bold text-slate-500">l</span>
-                        </div>
-                    </div>
-                    <div id="ui-tare-note" class="text-center text-[10px] font-bold text-slate-500 truncate"></div>
-                </div>
-
-                <!-- Hàng 1B: Điều khiển tab VỊT Y & VỊT DẠT -->
-                <div id="toolbar-duck" class="space-y-0.5">
-                    <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-1 rounded-lg border border-slate-200 text-[11px]">
-                        <!-- Chọn số lồng/lần: 1 Lồng, 2 Lồng, 3 Lồng + ô nhập tay -->
-                        <div class="flex items-center gap-0.5 shrink-0">
-                            <button type="button" id="btn-cages-1" onclick="setDuckCagesPerBatch(1)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">1 Lồng</button>
-                            <button type="button" id="btn-cages-2" onclick="setDuckCagesPerBatch(2)" class="px-1.5 py-0.5 rounded font-extrabold border bg-emerald-700 text-white border-emerald-700">2 Lồng</button>
-                            <button type="button" id="btn-cages-3" onclick="setDuckCagesPerBatch(3)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">3 Lồng</button>
-                            <input id="input-cages-per-batch" type="tel" inputmode="numeric" value="2"
-                                   onfocus="guardFocus(this); this.select();"
-                                   oninput="handleCustomCagesInput(this)"
-                                   class="w-7 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-slate-900">
-                        </div>
-
-                        <!-- Chọn số con/lồng: 4c, 5c + ô nhập tay -->
-                        <div class="flex items-center gap-0.5 shrink-0">
-                            <button type="button" id="btn-birds-4" onclick="setDuckBirdsPerCage(4)" class="px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]">4c</button>
-                            <button type="button" id="btn-birds-5" onclick="setDuckBirdsPerCage(5)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">5c</button>
-                            <input id="input-birds-per-cage" type="tel" inputmode="numeric" value="4"
-                                   onfocus="guardFocus(this); this.select();"
-                                   oninput="handleCustomBirdsInput(this)"
-                                   class="w-7 h-6 text-center rounded border-2 border-slate-300 bg-white font-black text-xs text-slate-900">
-                            <span class="text-[10px] font-bold text-slate-500">c/l</span>
-                        </div>
-                    </div>
-                    <div id="ui-duck-note" class="text-center text-[10px] font-bold text-slate-500 truncate"></div>
-                </div>
-
-                <!-- Hàng 2: 4 ô thông số gọn -->
-                <div class="grid grid-cols-4 gap-1 text-center">
-                    <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-                        <div id="stat-1-val" class="text-[13px] sm:text-sm font-black text-[#0c3b6a] tabular-nums leading-tight truncate">0l • 0m</div>
-                        <div id="stat-1-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Lồng • Mã</div>
-                    </div>
-                    <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-                        <div id="stat-2-val" class="text-[13px] sm:text-sm font-black text-[#d84315] tabular-nums leading-tight truncate">0</div>
-                        <div id="stat-2-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Tổng con</div>
-                    </div>
-                    <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-                        <div id="stat-3-val" class="text-[13px] sm:text-sm font-black text-emerald-700 tabular-nums leading-tight truncate">0.00</div>
-                        <div id="stat-3-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">TB kg/con</div>
-                    </div>
-                    <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-                        <div id="stat-4-val" class="text-[13px] sm:text-sm font-black text-[#103c5c] tabular-nums leading-tight truncate">0.0</div>
-                        <div id="stat-4-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Tổng cân</div>
-                    </div>
-                </div>
-
-                <!-- Hàng 3: Thanh tóm tắt & mở bảng tính tiền -->
-                <button type="button" onclick="openSummaryModal()"
-                        class="w-full py-1 px-2 rounded-lg border border-slate-300 bg-slate-50 text-[11px] font-extrabold text-[#103c5c] truncate">
-                    <span id="ui-summary-bar">NHẬP GIÁ VỊT & TÍNH TIỀN</span>
-                </button>
-
-                <!-- Hàng 4: Ô nhập số cân tốc độ cao -->
-                <div id="main-input-box" class="flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden">
-                    <div class="flex-1 min-w-0 px-2.5 py-1 flex flex-col justify-center">
-                        <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none">Nhập số cân</span>
-                        <input id="main-weight-input" type="text" inputmode="decimal" autocomplete="off"
-                               placeholder="VD: 345 → 34.5"
-                               onfocus="guardFocus(this)"
-                               oninput="handleMainWeightInput(this)"
-                               onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitManualWeight(); }"
-                               class="w-full min-w-0 text-lg sm:text-xl font-black text-slate-900 tabular-nums leading-tight focus:outline-none bg-transparent">
-                    </div>
-
-                    <button type="button" id="btn-auto3" onclick="toggleAuto3()"
-                            class="px-2 text-[9px] font-black uppercase border-l border-slate-200 bg-emerald-50 text-emerald-700 flex flex-col items-center justify-center leading-tight shrink-0">
-                        <span>Tự động</span>
-                        <span>3 số: BẬT</span>
-                    </button>
-
-                    <button type="button" onclick="submitManualWeight()"
-                            class="px-3.5 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
-                        NHẬP
-                    </button>
-                </div>
-
-            </section>
+            <!-- Chọn số con/lồng: 4c, 5c + ô nhập tay -->
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button type="button" id="btn-birds-4" onclick="setDuckBirdsPerCage(4)" class="px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]">4c</button>
+              <button type="button" id="btn-birds-5" onclick="setDuckBirdsPerCage(5)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">5c</button>
+              <input id="input-birds-per-cage" type="tel" inputmode="numeric" value="4"
+                onfocus="guardFocus(this); this.select();"
+                oninput="handleCustomBirdsInput(this)"
+                class="w-7 h-6 text-center rounded border-2 border-slate-300 bg-white font-black text-xs text-slate-900">
+              <span class="text-[10px] font-bold text-slate-500">c/l</span>
+            </div>
+          </div>
+          <div id="ui-duck-note" class="text-center text-[10px] font-bold text-slate-500 truncate"></div>
         </div>
 
+        <!-- Hàng 2: 4 ô thông số gọn -->
+        <div class="grid grid-cols-4 gap-1 text-center">
+          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
+            <div id="stat-1-val" class="text-[13px] sm:text-sm font-black text-[#0c3b6a] tabular-nums leading-tight truncate">0l • 0m</div>
+            <div id="stat-1-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Lồng • Mã</div>
+          </div>
+          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
+            <div id="stat-2-val" class="text-[13px] sm:text-sm font-black text-[#d84315] tabular-nums leading-tight truncate">0</div>
+            <div id="stat-2-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Tổng con</div>
+          </div>
+          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
+            <div id="stat-3-val" class="text-[13px] sm:text-sm font-black text-emerald-700 tabular-nums leading-tight truncate">0.00</div>
+            <div id="stat-3-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">TB kg/con</div>
+          </div>
+          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
+            <div id="stat-4-val" class="text-[13px] sm:text-sm font-black text-[#103c5c] tabular-nums leading-tight truncate">0.0</div>
+            <div id="stat-4-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Tổng cân</div>
+          </div>
+        </div>
+
+        <!-- Hàng 3: Thanh tóm tắt & mở bảng tính tiền -->
+        <button type="button" onclick="openSummaryModal()"
+          class="w-full py-1 px-2 rounded-lg border border-slate-300 bg-slate-50 text-[11px] font-extrabold text-[#103c5c] truncate">
+          <span id="ui-summary-bar">NHẬP GIÁ VỊT & TÍNH TIỀN</span>
+        </button>
+
+        <!-- Hàng 4: Ô nhập số cân tốc độ cao -->
+        <div id="main-input-box" class="flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden">
+          <div class="flex-1 min-w-0 px-2.5 py-1 flex flex-col justify-center">
+            <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none">Nhập số cân</span>
+            <input id="main-weight-input" type="text" inputmode="decimal" autocomplete="off"
+              placeholder="VD: 345 → 34.5"
+              onfocus="guardFocus(this)"
+              oninput="handleMainWeightInput(this)"
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitManualWeight(); }"
+              class="w-full min-w-0 text-lg sm:text-xl font-black text-slate-900 tabular-nums leading-tight focus:outline-none bg-transparent">
+          </div>
+
+          <button type="button" id="btn-auto3" onclick="toggleAuto3()"
+            class="px-2 text-[9px] font-black uppercase border-l border-slate-200 bg-emerald-50 text-emerald-700 flex flex-col items-center justify-center leading-tight shrink-0">
+            <span>Tự động</span>
+            <span>3 số: BẬT</span>
+          </button>
+
+          <button type="button" onclick="submitManualWeight()"
+            class="px-3.5 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
+            NHẬP
+          </button>
+        </div>
+
+      </section>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 1: CHỈNH SỬA CÂY 5 MÃ CÂN (GIỮ 0.0 TẠI CHỖ, KHÔNG DỒN Ô)        -->
-    <!-- ===================================================================== -->
-    <div id="modal-edit-col" hidden onclick="if(event.target===this) closeModal('modal-edit-col')"
-         class="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-3">
-        <div class="bg-white rounded-2xl w-full max-w-sm p-4 border border-slate-200 space-y-2.5">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                <div>
-                    <h3 class="text-base font-black text-[#103c5c]">Chỉnh sửa cây 5</h3>
-                    <p id="edit-col-sub" class="text-xs font-bold text-slate-500">Cây 1 - 5</p>
-                </div>
-                <button type="button" onclick="closeModal('modal-edit-col')" class="w-8 h-8 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
-            </div>
+  </div>
 
-            <p class="text-[11px] text-slate-500 leading-snug">
-                Nhập <strong>0</strong> hoặc xóa trắng để đưa ô đó về <strong>0.0</strong> giữ nguyên vị trí (không làm nhảy tổng các cột sau).
-            </p>
-
-            <div id="edit-col-headers" class="grid grid-cols-12 gap-1.5 text-[11px] font-bold text-slate-400 px-0.5"></div>
-            <div id="edit-col-rows" class="space-y-1.5"></div>
-
-            <div class="grid grid-cols-2 gap-2 pt-2">
-                <button type="button" onclick="closeModal('modal-edit-col')" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs">HỦY</button>
-                <button type="button" onclick="saveEditColumn()" class="py-2.5 rounded-xl bg-[#103c5c] text-white font-extrabold text-xs">LƯU CÂY NÀY</button>
-            </div>
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CHỈNH SỬA CÂY 5 MÃ CÂN (GIỮ 0.0 TẠI CHỖ, KHÔNG DỒN Ô)        -->
+  <!-- ===================================================================== -->
+  <div id="modal-edit-col" hidden onclick="if(event.target===this) closeModal('modal-edit-col')"
+    class="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-4 border border-slate-200 space-y-2.5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <div>
+          <h3 class="text-base font-black text-[#103c5c]">Chỉnh sửa cây 5</h3>
+          <p id="edit-col-sub" class="text-xs font-bold text-slate-500">Cây 1 - 5</p>
         </div>
+        <button type="button" onclick="closeModal('modal-edit-col')" class="w-8 h-8 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
+      </div>
+
+      <p class="text-[11px] text-slate-500 leading-snug">
+        Nhập <strong>0</strong> hoặc xóa trắng để đưa ô đó về <strong>0.0</strong> giữ nguyên vị trí (không làm nhảy tổng các cột sau).
+      </p>
+
+      <div id="edit-col-headers" class="grid grid-cols-12 gap-1.5 text-[11px] font-bold text-slate-400 px-0.5"></div>
+      <div id="edit-col-rows" class="space-y-1.5"></div>
+
+      <div class="grid grid-cols-2 gap-2 pt-2">
+        <button type="button" onclick="closeModal('modal-edit-col')" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs">HỦY</button>
+        <button type="button" onclick="saveEditColumn()" class="py-2.5 rounded-xl bg-[#103c5c] text-white font-extrabold text-xs">LƯU CÂY NÀY</button>
+      </div>
     </div>
+  </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 2: TỔNG KẾT & TÍNH TIỀN + THANH TOÁN (TIỀN MẶT / CHUYỂN KHOẢN)  -->
-    <!-- ===================================================================== -->
-    <div id="modal-summary" hidden onclick="if(event.target===this) closeModal('modal-summary')"
-         class="fixed inset-0 z-40 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-4 max-h-[92dvh] overflow-y-auto space-y-2.5">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                <div>
-                    <h3 class="text-base font-black text-[#103c5c]">TỔNG KẾT & TÍNH TIỀN</h3>
-                    <p id="sum-trip-title" class="text-xs font-bold text-slate-500">Xe Vịt #1</p>
-                </div>
-                <button type="button" onclick="closeModal('modal-summary')" class="w-8 h-8 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
-            </div>
-
-            <!-- Cảnh báo / Trạng thái khớp lồng -->
-            <div id="sum-cage-banner" class="p-2 rounded-xl border text-xs font-bold"></div>
-
-            <!-- Khối tổng cân nặng -->
-            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-1.5 text-xs sm:text-sm">
-                <div class="flex justify-between">
-                    <span class="text-slate-600 font-semibold">Tổng cân vịt (<span id="sum-duck-cages">0</span> lồng):</span>
-                    <span class="font-black text-slate-900 tabular-nums"><span id="sum-gross-kg">0.0</span> kg</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-600 font-semibold">Trừ tổng cân lồng (<span id="sum-tare-cages">0</span> lồng):</span>
-                    <span class="font-black text-amber-700 tabular-nums">- <span id="sum-tare-kg">0.0</span> kg</span>
-                </div>
-                <div class="border-t border-dashed border-slate-300 pt-1.5 flex justify-between items-baseline">
-                    <span class="font-black text-slate-900">TỔNG KG VỊT:</span>
-                    <span class="text-xl font-black text-emerald-700 tabular-nums"><span id="sum-net-kg">0.0</span> kg</span>
-                </div>
-                <div class="pt-1 flex justify-between items-center text-xs bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
-                    <span class="font-bold text-slate-600">Tổng con: <strong id="sum-total-birds" class="text-[#103c5c] tabular-nums">0</strong> con</span>
-                    <span class="font-bold text-slate-600">TB toàn xe: <strong id="sum-total-avg" class="text-[#103c5c] tabular-nums">0.00</strong> kg/con</span>
-                </div>
-            </div>
-
-            <!-- Khối VỊT Y -->
-            <div class="bg-blue-50/70 rounded-2xl p-3 border border-blue-200 space-y-1.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-black text-[#103c5c]">VỊT Y</span>
-                    <span class="text-[11px] font-extrabold text-slate-700 tabular-nums">
-                        <span id="sum-y-cages">0</span> lồng • <span id="sum-y-birds">0</span> con • TB <span id="sum-y-avg">0.00</span> kg/con
-                    </span>
-                </div>
-                <div class="flex items-center justify-between text-xs text-slate-700">
-                    <span>Kg Vịt Y: <strong id="sum-y-net" class="text-slate-900 tabular-nums">0.0 kg</strong></span>
-                    <span>Thành tiền: <strong id="sum-y-money" class="text-[#103c5c] tabular-nums">0 đ</strong></span>
-                </div>
-                <div>
-                    <label for="input-price-y" class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Vịt Y (đ/kg)</label>
-                    <input id="input-price-y" type="tel" inputmode="numeric" placeholder="VD: 50000"
-                           onfocus="guardFocus(this)"
-                           oninput="handlePriceInput('Y', this)"
-                           class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] bg-white font-black text-base text-slate-900 tabular-nums focus:outline-none">
-                </div>
-            </div>
-
-            <!-- Khối VỊT DẠT -->
-            <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-200 space-y-1.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-black text-amber-900">VỊT DẠT</span>
-                    <span class="text-[11px] font-extrabold text-slate-700 tabular-nums">
-                        <span id="sum-d-cages">0</span> lồng • <span id="sum-d-birds">0</span> con • TB <span id="sum-d-avg">0.00</span> kg/con
-                    </span>
-                </div>
-                <div class="flex items-center justify-between text-xs text-slate-700">
-                    <span>Kg Vịt Dạt: <strong id="sum-d-net" class="text-slate-900 tabular-nums">0.0 kg</strong></span>
-                    <span>Thành tiền: <strong id="sum-d-money" class="text-amber-800 tabular-nums">0 đ</strong></span>
-                </div>
-                <div>
-                    <label for="input-price-d" class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Vịt Dạt (đ/kg — tự gợi ý rẻ hơn Vịt Y 3.000đ/kg)</label>
-                    <input id="input-price-d" type="tel" inputmode="numeric" placeholder="Tự động: Giá Vịt Y - 3.000"
-                           onfocus="guardFocus(this)"
-                           oninput="handlePriceInput('D', this)"
-                           class="w-full py-2 px-3 rounded-xl border-2 border-amber-400 bg-white font-black text-base text-slate-900 tabular-nums focus:outline-none">
-                </div>
-            </div>
-
-            <!-- Tổng cộng thành tiền -->
-            <div class="bg-[#103c5c] text-white rounded-2xl p-3 text-center">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-blue-200">TỔNG CỘNG THÀNH TIỀN (VNĐ)</div>
-                <div id="sum-total-money" class="text-2xl font-black text-amber-300 tabular-nums mt-0.5">0 đ</div>
-                <div id="sum-money-formula" class="text-[11px] text-blue-200 mt-0.5">Nhập đơn giá để tính tổng tiền</div>
-            </div>
-
-            <!-- MỤC THANH TOÁN: TIỀN MẶT / CHUYỂN KHOẢN -->
-            <div class="bg-slate-50 rounded-2xl p-3 border-2 border-slate-200 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-black text-slate-800 uppercase">Hình thức thanh toán</span>
-                    <span id="pay-status-badge" class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                        100% Tiền mặt
-                    </span>
-                </div>
-
-                <!-- 3 nút chọn nhanh chế độ thanh toán -->
-                <div class="grid grid-cols-3 gap-1.5 text-[11px] font-black">
-                    <button type="button" id="btn-pay-cash" onclick="setPaymentMode('cash')"
-                            class="py-2 px-1 rounded-xl border-2 border-emerald-700 bg-emerald-700 text-white">
-                        100% Tiền mặt
-                    </button>
-                    <button type="button" id="btn-pay-bank" onclick="setPaymentMode('bank')"
-                            class="py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700">
-                        100% CK
-                    </button>
-                    <button type="button" id="btn-pay-split" onclick="setPaymentMode('split')"
-                            class="py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700">
-                        Chia TM + CK
-                    </button>
-                </div>
-
-                <!-- Ô nhập Tiền mặt (tự ẩn khi chọn 100% CK) -->
-                <div id="wrap-pay-cash" class="space-y-1">
-                    <div class="flex items-center justify-between text-[11px] font-bold">
-                        <label for="input-pay-cash" class="text-emerald-800">💵 Tiền mặt (VNĐ)</label>
-                        <span id="lbl-cash-note" class="text-emerald-700 font-extrabold">100% Tổng tiền</span>
-                    </div>
-                    <input id="input-pay-cash" type="tel" inputmode="numeric" placeholder="Nhập số tiền mặt..."
-                           onfocus="guardFocus(this); this.select();"
-                           oninput="handlePaymentAmountInput('cash', this)"
-                           class="w-full py-2 px-3 rounded-xl border-2 border-emerald-600 bg-white font-black text-base text-emerald-900 tabular-nums focus:outline-none">
-                </div>
-
-                <!-- Ô nhập Chuyển khoản (tự ẩn khi chọn 100% Tiền mặt) -->
-                <div id="wrap-pay-bank" hidden class="space-y-1">
-                    <div class="flex items-center justify-between text-[11px] font-bold">
-                        <label for="input-pay-bank" class="text-[#103c5c]">🏦 Chuyển khoản / CK (VNĐ)</label>
-                        <span id="lbl-bank-note" class="text-[#103c5c] font-extrabold">Còn lại</span>
-                    </div>
-                    <input id="input-pay-bank" type="tel" inputmode="numeric" placeholder="Nhập số tiền chuyển khoản..."
-                           onfocus="guardFocus(this); this.select();"
-                           oninput="handlePaymentAmountInput('bank', this)"
-                           class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] bg-white font-black text-base text-[#103c5c] tabular-nums focus:outline-none">
-                </div>
-
-                <!-- Cảnh báo nếu người dùng nhập vượt quá tổng tiền -->
-                <div id="pay-warning" hidden class="text-[11px] font-extrabold text-red-600 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5"></div>
-            </div>
-
-            <!-- Nút hành động -->
-            <div class="grid grid-cols-3 gap-2">
-                <button type="button" id="btn-save-summary" onclick="handleSaveToggle()"
-                        class="py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs">
-                    LƯU / CHỐT SỔ
-                </button>
-                <button type="button" onclick="copySummaryText()"
-                        class="py-2.5 rounded-xl border-2 border-slate-300 text-slate-800 font-extrabold text-xs">
-                    Copy bảng kê
-                </button>
-                <button type="button" onclick="closeModal('modal-summary')"
-                        class="py-2.5 rounded-xl bg-slate-800 text-white font-extrabold text-xs">
-                    ĐÓNG
-                </button>
-            </div>
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: TỔNG KẾT & TÍNH TIỀN + THANH TOÁN (TIỀN MẶT / CHUYỂN KHOẢN)  -->
+  <!-- ===================================================================== -->
+  <div id="modal-summary" hidden onclick="if(event.target===this) closeModal('modal-summary')"
+    class="fixed inset-0 z-40 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-4 max-h-[92dvh] overflow-y-auto space-y-2.5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <div>
+          <h3 class="text-base font-black text-[#103c5c]">TỔNG KẾT & TÍNH TIỀN</h3>
+          <p id="sum-trip-title" class="text-xs font-bold text-slate-500">Xe Vịt #1</p>
         </div>
-    </div>
+        <button type="button" onclick="closeModal('modal-summary')" class="w-8 h-8 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
+      </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 3: TẠO / ĐỔI TÊN NHÓM BỰ (ĐỢT CÂN)                             -->
-    <!-- ===================================================================== -->
-    <div id="modal-batch" hidden onclick="if(event.target===this) closeModal('modal-batch')"
-         class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
-            <h3 id="modal-batch-title" class="text-base font-black text-[#103c5c]">Tạo nhóm / đợt cân mới</h3>
-            <input id="input-batch-name" type="text" placeholder="VD: Đợt bắt 14/12"
-                   onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveBatchModal(); }"
-                   class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-bold text-slate-900 focus:outline-none">
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="closeModal('modal-batch')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
-                <button type="button" onclick="saveBatchModal()" class="py-2 rounded-xl bg-[#103c5c] font-bold text-xs text-white">Lưu nhóm</button>
-            </div>
+      <!-- Cảnh báo / Trạng thái khớp lồng -->
+      <div id="sum-cage-banner" class="p-2 rounded-xl border text-xs font-bold"></div>
+
+      <!-- Khối tổng cân nặng -->
+      <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-1.5 text-xs sm:text-sm">
+        <div class="flex justify-between">
+          <span class="text-slate-600 font-semibold">Tổng cân vịt (<span id="sum-duck-cages">0</span> lồng):</span>
+          <span class="font-black text-slate-900 tabular-nums"><span id="sum-gross-kg">0.0</span> kg</span>
         </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 4: XÁC NHẬN XÓA NHÓM (HỎI LẠI TRƯỚC KHI XÓA TRÁNH BẤM NHẦM)     -->
-    <!-- ===================================================================== -->
-    <div id="modal-delete-batch" hidden onclick="if(event.target===this) closeModal('modal-delete-batch')"
-         class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border-2 border-red-200">
-            <div class="flex items-center gap-2">
-                <span class="text-lg">⚠️</span>
-                <h3 class="text-base font-black text-red-700">Xác nhận xóa nhóm?</h3>
-            </div>
-            <p id="delete-batch-desc" class="text-xs text-slate-700 leading-relaxed">
-                Bạn có chắc chắn muốn xóa nhóm này không? Toàn bộ các xe bên trong nhóm cũng sẽ bị xóa vĩnh viễn.
-            </p>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="closeModal('modal-delete-batch')" class="py-2.5 rounded-xl bg-slate-100 font-extrabold text-xs text-slate-700">HỦY BỎ</button>
-                <button type="button" onclick="confirmDeleteBatch()" class="py-2.5 rounded-xl bg-red-600 font-extrabold text-xs text-white">XÓA NHÓM</button>
-            </div>
+        <div class="flex justify-between">
+          <span class="text-slate-600 font-semibold">Trừ tổng cân lồng (<span id="sum-tare-cages">0</span> lồng):</span>
+          <span class="font-black text-amber-700 tabular-nums">- <span id="sum-tare-kg">0.0</span> kg</span>
         </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 5: ĐỔI TÊN XE & CHUYỂN NHÓM CHO XE                              -->
-    <!-- ===================================================================== -->
-    <div id="modal-rename" hidden onclick="if(event.target===this) closeModal('modal-rename')"
-         class="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
-            <h3 class="text-base font-black text-slate-900">Thông tin xe cân</h3>
-            <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Tên xe</label>
-                <input id="input-rename" type="text" placeholder="VD: Xe Vịt #2"
-                       onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveRename(); }"
-                       class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-bold text-slate-900 focus:outline-none">
-            </div>
-            <div>
-                <label class="block text-[11px] font-bold text-slate-500 mb-1">Thuộc nhóm / đợt cân</label>
-                <select id="select-trip-batch"
-                        class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:outline-none">
-                </select>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="closeModal('modal-rename')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
-                <button type="button" onclick="saveRename()" class="py-2 rounded-xl bg-[#103c5c] font-bold text-xs text-white">Lưu lại</button>
-            </div>
+        <div class="border-t border-dashed border-slate-300 pt-1.5 flex justify-between items-baseline">
+          <span class="font-black text-slate-900">TỔNG KG VỊT:</span>
+          <span class="text-xl font-black text-emerald-700 tabular-nums"><span id="sum-net-kg">0.0</span> kg</span>
         </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 6: XÁC NHẬN XÓA XE CÂN                                          -->
-    <!-- ===================================================================== -->
-    <div id="modal-delete-trip" hidden onclick="if(event.target===this) closeModal('modal-delete-trip')"
-         class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border border-red-200">
-            <h3 class="text-base font-black text-red-700">Xác nhận xóa xe cân?</h3>
-            <p id="delete-trip-desc" class="text-xs text-slate-600 leading-relaxed">Toàn bộ dữ liệu cân lồng, Vịt Y và Vịt Dạt của xe này sẽ bị xóa vĩnh viễn.</p>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="closeModal('modal-delete-trip')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
-                <button type="button" onclick="confirmDeleteTrip()" class="py-2 rounded-xl bg-red-600 font-bold text-xs text-white">Xóa xe</button>
-            </div>
+        <div class="pt-1 flex justify-between items-center text-xs bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-600">Tổng con: <strong id="sum-total-birds" class="text-[#103c5c] tabular-nums">0</strong> con</span>
+          <span class="font-bold text-slate-600">TB toàn xe: <strong id="sum-total-avg" class="text-[#103c5c] tabular-nums">0.00</strong> kg/con</span>
         </div>
-    </div>
+      </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL 7: HỎI XÁC NHẬN MỞ KHÓA KHI XE ĐÃ LƯU                           -->
-    <!-- ===================================================================== -->
-    <div id="modal-unlock" hidden onclick="if(event.target===this) closeModal('modal-unlock')"
-         class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border border-amber-300">
-            <div class="flex items-center gap-2">
-                <span class="text-lg">🔒</span>
-                <h3 class="text-base font-black text-slate-900">Xe này đã lưu</h3>
-            </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
-                Xe này đã lưu, bạn có chắc muốn mở khóa để sửa không?
-            </p>
-            <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="closeModal('modal-unlock')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
-                <button type="button" onclick="confirmUnlockTrip()" class="py-2 rounded-xl bg-amber-600 font-extrabold text-xs text-white">Mở khóa sửa</button>
-            </div>
+      <!-- Khối VỊT Y -->
+      <div class="bg-blue-50/70 rounded-2xl p-3 border border-blue-200 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-[#103c5c]">VỊT Y</span>
+          <span class="text-[11px] font-extrabold text-slate-700 tabular-nums">
+            <span id="sum-y-cages">0</span> lồng • <span id="sum-y-birds">0</span> con • TB <span id="sum-y-avg">0.00</span> kg/con
+          </span>
         </div>
-    </div>
+        <div class="flex items-center justify-between text-xs text-slate-700">
+          <span>Kg Vịt Y: <strong id="sum-y-net" class="text-slate-900 tabular-nums">0.0 kg</strong></span>
+          <span>Thành tiền: <strong id="sum-y-money" class="text-[#103c5c] tabular-nums">0 đ</strong></span>
+        </div>
+        <div>
+          <label for="input-price-y" class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Vịt Y (đ/kg)</label>
+          <input id="input-price-y" type="tel" inputmode="numeric" placeholder="VD: 50000"
+            onfocus="guardFocus(this)"
+            oninput="handlePriceInput('Y', this)"
+            class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] bg-white font-black text-base text-slate-900 tabular-nums focus:outline-none">
+        </div>
+      </div>
 
-    <script>
+      <!-- Khối VỊT DẠT -->
+      <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-200 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-amber-900">VỊT DẠT</span>
+          <span class="text-[11px] font-extrabold text-slate-700 tabular-nums">
+            <span id="sum-d-cages">0</span> lồng • <span id="sum-d-birds">0</span> con • TB <span id="sum-d-avg">0.00</span> kg/con
+          </span>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-700">
+          <span>Kg Vịt Dạt: <strong id="sum-d-net" class="text-slate-900 tabular-nums">0.0 kg</strong></span>
+          <span>Thành tiền: <strong id="sum-d-money" class="text-amber-800 tabular-nums">0 đ</strong></span>
+        </div>
+        <div>
+          <label for="input-price-d" class="block text-[11px] font-bold text-slate-600 mb-1">Đơn giá Vịt Dạt (đ/kg — tự gợi ý rẻ hơn Vịt Y 3.000đ/kg)</label>
+          <input id="input-price-d" type="tel" inputmode="numeric" placeholder="Tự động: Giá Vịt Y - 3.000"
+            onfocus="guardFocus(this)"
+            oninput="handlePriceInput('D', this)"
+            class="w-full py-2 px-3 rounded-xl border-2 border-amber-400 bg-white font-black text-base text-slate-900 tabular-nums focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Tổng cộng thành tiền -->
+      <div class="bg-[#103c5c] text-white rounded-2xl p-3 text-center">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-blue-200">TỔNG CỘNG THÀNH TIỀN (VNĐ)</div>
+        <div id="sum-total-money" class="text-2xl font-black text-amber-300 tabular-nums mt-0.5">0 đ</div>
+        <div id="sum-money-formula" class="text-[11px] text-blue-200 mt-0.5">Nhập đơn giá để tính tổng tiền</div>
+      </div>
+
+      <!-- MỤC THANH TOÁN: TIỀN MẶT / CHUYỂN KHOẢN -->
+      <div class="bg-slate-50 rounded-2xl p-3 border-2 border-slate-200 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-slate-800 uppercase">Hình thức thanh toán</span>
+          <span id="pay-status-badge" class="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            100% Tiền mặt
+          </span>
+        </div>
+
+        <!-- 3 nút chọn nhanh chế độ thanh toán -->
+        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-black">
+          <button type="button" id="btn-pay-cash" onclick="setPaymentMode('cash')"
+            class="py-2 px-1 rounded-xl border-2 border-emerald-700 bg-emerald-700 text-white">
+            100% Tiền mặt
+          </button>
+          <button type="button" id="btn-pay-bank" onclick="setPaymentMode('bank')"
+            class="py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700">
+            100% CK
+          </button>
+          <button type="button" id="btn-pay-split" onclick="setPaymentMode('split')"
+            class="py-2 px-1 rounded-xl border-2 border-slate-300 bg-white text-slate-700">
+            Chia TM + CK
+          </button>
+        </div>
+
+        <!-- Ô nhập Tiền mặt (tự ẩn khi chọn 100% CK) -->
+        <div id="wrap-pay-cash" class="space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <label for="input-pay-cash" class="text-emerald-800">Tiền mặt (VNĐ)</label>
+            <span id="lbl-cash-note" class="text-emerald-700 font-extrabold">100% Tổng tiền</span>
+          </div>
+          <input id="input-pay-cash" type="tel" inputmode="numeric" placeholder="Nhập số tiền mặt..."
+            onfocus="guardFocus(this); this.select();"
+            oninput="handlePaymentAmountInput('cash', this)"
+            class="w-full py-2 px-3 rounded-xl border-2 border-emerald-600 bg-white font-black text-base text-emerald-900 tabular-nums focus:outline-none">
+        </div>
+
+        <!-- Ô nhập Chuyển khoản (tự ẩn khi chọn 100% Tiền mặt) -->
+        <div id="wrap-pay-bank" hidden class="space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <label for="input-pay-bank" class="text-[#103c5c]">Chuyển khoản / CK (VNĐ)</label>
+            <span id="lbl-bank-note" class="text-[#103c5c] font-extrabold">Còn lại</span>
+          </div>
+          <input id="input-pay-bank" type="tel" inputmode="numeric" placeholder="Nhập số tiền chuyển khoản..."
+            onfocus="guardFocus(this); this.select();"
+            oninput="handlePaymentAmountInput('bank', this)"
+            class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] bg-white font-black text-base text-[#103c5c] tabular-nums focus:outline-none">
+        </div>
+
+        <!-- Cảnh báo nếu người dùng nhập vượt quá tổng tiền -->
+        <div id="pay-warning" hidden class="text-[11px] font-extrabold text-red-600 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5"></div>
+      </div>
+
+      <!-- Nút hành động -->
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" id="btn-save-summary" onclick="handleSaveToggle()"
+          class="py-2.5 rounded-xl bg-emerald-600 text-white font-black text-xs">
+          LƯU / CHỐT SỔ
+        </button>
+        <button type="button" onclick="copySummaryText()"
+          class="py-2.5 rounded-xl border-2 border-slate-300 text-slate-800 font-extrabold text-xs">
+          Copy bảng kê
+        </button>
+        <button type="button" onclick="closeModal('modal-summary')"
+          class="py-2.5 rounded-xl bg-slate-800 text-white font-extrabold text-xs">
+          ĐÓNG
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: TẠO / ĐỔI TÊN NHÓM BỰ (ĐỢT CÂN)                             -->
+  <!-- ===================================================================== -->
+  <div id="modal-batch" hidden onclick="if(event.target===this) closeModal('modal-batch')"
+    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
+      <h3 id="modal-batch-title" class="text-base font-black text-[#103c5c]">Tạo nhóm / đợt cân mới</h3>
+      <input id="input-batch-name" type="text" placeholder="VD: Đợt bắt 14/12"
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveBatchModal(); }"
+        class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-bold text-slate-900 focus:outline-none">
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeModal('modal-batch')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
+        <button type="button" onclick="saveBatchModal()" class="py-2 rounded-xl bg-[#103c5c] font-bold text-xs text-white">Lưu nhóm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: XÁC NHẬN XÓA NHÓM (HỎI LẠI TRƯỚC KHI XÓA TRÁNH BẤM NHẦM)     -->
+  <!-- ===================================================================== -->
+  <div id="modal-delete-batch" hidden onclick="if(event.target===this) closeModal('modal-delete-batch')"
+    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border-2 border-red-200">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">⚠️</span>
+        <h3 class="text-base font-black text-red-700">Xác nhận xóa nhóm?</h3>
+      </div>
+      <p id="delete-batch-desc" class="text-xs text-slate-700 leading-relaxed">
+        Bạn có chắc chắn muốn xóa nhóm này không? Toàn bộ các xe bên trong nhóm cũng sẽ bị xóa vĩnh viễn.
+      </p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeModal('modal-delete-batch')" class="py-2.5 rounded-xl bg-slate-100 font-extrabold text-xs text-slate-700">HỦY BỎ</button>
+        <button type="button" onclick="confirmDeleteBatch()" class="py-2.5 rounded-xl bg-red-600 font-extrabold text-xs text-white">XÓA NHÓM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: ĐỔI TÊN XE & CHUYỂN NHÓM CHO XE                              -->
+  <!-- ===================================================================== -->
+  <div id="modal-rename" hidden onclick="if(event.target===this) closeModal('modal-rename')"
+    class="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
+      <h3 class="text-base font-black text-slate-900">Thông tin xe cân</h3>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Tên xe</label>
+        <input id="input-rename" type="text" placeholder="VD: Xe Vịt #2"
+          onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveRename(); }"
+          class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-bold text-slate-900 focus:outline-none">
+      </div>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-500 mb-1">Thuộc nhóm / đợt cân</label>
+        <select id="select-trip-batch"
+          class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:outline-none">
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeModal('modal-rename')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
+        <button type="button" onclick="saveRename()" class="py-2 rounded-xl bg-[#103c5c] font-bold text-xs text-white">Lưu lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: XÁC NHẬN XÓA XE CÂN                                          -->
+  <!-- ===================================================================== -->
+  <div id="modal-delete-trip" hidden onclick="if(event.target===this) closeModal('modal-delete-trip')"
+    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border border-red-200">
+      <h3 class="text-base font-black text-red-700">Xác nhận xóa xe cân?</h3>
+      <p id="delete-trip-desc" class="text-xs text-slate-600 leading-relaxed">Toàn bộ dữ liệu cân lồng, Vịt Y và Vịt Dạt của xe này sẽ bị xóa vĩnh viễn.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeModal('modal-delete-trip')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
+        <button type="button" onclick="confirmDeleteTrip()" class="py-2 rounded-xl bg-red-600 font-bold text-xs text-white">Xóa xe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 7: HỎI XÁC NHẬN MỞ KHÓA KHI XE ĐÃ LƯU                           -->
+  <!-- ===================================================================== -->
+  <div id="modal-unlock" hidden onclick="if(event.target===this) closeModal('modal-unlock')"
+    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border border-amber-300">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">🔒</span>
+        <h3 class="text-base font-black text-slate-900">Xe này đã lưu</h3>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Xe này đã lưu, bạn có chắc muốn mở khóa để sửa không?
+      </p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeModal('modal-unlock')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
+        <button type="button" onclick="confirmUnlockTrip()" class="py-2 rounded-xl bg-amber-600 font-extrabold text-xs text-white">Mở khóa sửa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 8: HỎI XÁC NHẬN KHI BẤM TRỞ VỀ / THOÁT APP                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-exit-app" hidden onclick="if(event.target===this) cancelExitApp()"
+    class="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border-2 border-slate-300">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">↩️</span>
+        <h3 class="text-base font-black text-[#103c5c]">Bạn có chắc muốn thoát app không?</h3>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Dữ liệu cân đã được lưu tự động trên máy. Chọn <strong>Ở lại app</strong> để tiếp tục làm việc hoặc <strong>Thoát app</strong> nếu bạn thật sự muốn rời khỏi trang.
+      </p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="cancelExitApp()"
+          class="py-2.5 rounded-xl bg-[#103c5c] font-black text-xs text-white">
+          Ở LẠI APP
+        </button>
+        <button type="button" onclick="confirmExitApp()"
+          class="py-2.5 rounded-xl bg-red-600 font-extrabold text-xs text-white">
+          THOÁT APP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
     // =========================================================================
     // DỮ LIỆU & TRẠNG THÁI ỨNG DỤNG (LƯU TRỮ LOCALSTORAGE)
     // =========================================================================
-    const STORAGE_KEY = 'app_can_vit_payment_v6';
+    const STORAGE_KEY = 'app_can_vit_payment_v7';
+    const TARE_PRESETS = [5, 6, 7, 8];
 
     let state = {
       activeTripId: null,
@@ -551,7 +585,7 @@
     };
 
     let activeTab = 'duck_y';      // 'tare' | 'duck_y' | 'duck_d'
-    let tarePerBatch = 5;          // Mặc định 5 lồng/mã khi cân lồng
+    let tarePerBatch = 5;          // Mặc định 5 lồng/mã (nút nhanh 5l, 6l, 7l, 8l)
     let duckCagesPerBatch = 2;     // 1, 2 (mặc định), 3 hoặc nhập tay
     let duckBirdsPerCage = 4;      // 4, 5 hoặc nhập tay
 
@@ -561,6 +595,7 @@
     let deletingTripId = null;
     let pendingAfterUnlock = null;
     let toastTimer = null;
+    let exitConfirmed = false;
 
     function defaultBatchName() {
       const now = new Date();
@@ -599,7 +634,9 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('app_can_vit_clean_v5');
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('app_can_vit_payment_v6')
+          || localStorage.getItem('app_can_vit_clean_v5');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.batches)) {
@@ -658,6 +695,56 @@
 
     function formatMoney(n) {
       return Math.round(Number(n) || 0).toLocaleString('vi-VN');
+    }
+
+    // =========================================================================
+    // CHỐNG BẤM NHẦM TRỞ VỀ / THOÁT APP (POPSTATE + HỘP THOẠI XÁC NHẬN)
+    // =========================================================================
+    function initExitGuard() {
+      try {
+        if (!history.state || !history.state.appCanVitGuard) {
+          history.replaceState({ appCanVitGuard: true }, '', window.location.href);
+          history.pushState({ appCanVitGuard: true }, '', window.location.href);
+        }
+      } catch (e) {
+        console.warn('Không thể khởi tạo history guard:', e);
+      }
+
+      window.addEventListener('popstate', () => {
+        if (exitConfirmed) return;
+        // Giữ người dùng ở lại trong app và hiện hộp thoại hỏi xác nhận thoát
+        try {
+          history.pushState({ appCanVitGuard: true }, '', window.location.href);
+        } catch (e) {
+          // Bỏ qua nếu trình duyệt chặn pushState
+        }
+        openExitConfirmModal();
+      });
+    }
+
+    function openExitConfirmModal() {
+      openModal('modal-exit-app');
+    }
+
+    function cancelExitApp() {
+      exitConfirmed = false;
+      closeModal('modal-exit-app');
+    }
+
+    function confirmExitApp() {
+      exitConfirmed = true;
+      closeModal('modal-exit-app');
+      try {
+        window.close();
+      } catch (e) {
+        // Bỏ qua
+      }
+      // Nếu trình duyệt chặn window.close(), lùi lịch sử thực tế để thoát khỏi trang hiện tại
+      try {
+        history.go(-2);
+      } catch (e) {
+        showToast('Đã xác nhận thoát');
+      }
     }
 
     // =========================================================================
@@ -1234,7 +1321,7 @@
     }
 
     function syncTareBatchButtons() {
-      [1, 2, 3, 5].forEach(n => {
+      TARE_PRESETS.forEach(n => {
         const btn = document.getElementById('btn-tare-c' + n);
         if (!btn) return;
         btn.className = tarePerBatch === n
@@ -2131,9 +2218,10 @@
       closeModal('modal-rename');
     }
 
-    // Khởi chạy ứng dụng tại Màn hình 1 (Danh sách Nhóm & Xe)
+    // Khởi chạy ứng dụng, bật lớp chặn bấm nhầm nút Trở về / Thoát và mở Màn hình 1
     loadState();
+    initExitGuard();
     goHome();
-    </script>
+  </script>
 </body>
 </html>

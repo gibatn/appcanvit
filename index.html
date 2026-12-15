@@ -24,7 +24,7 @@
 
     /* Keep the app fitted to the visible screen when the Android keyboard opens. */
     #app-body {
-      height: var(--app-height, 100dvh) !important;
+      height: var(--app-height, 100dvh);
       min-height: 0;
     }
 
@@ -2150,21 +2150,33 @@
     goHome();
   </script>
 <script>
-  // Resize the app to the actually visible viewport so no empty strip remains
-  // between the weight-entry bar and the Android on-screen keyboard.
+  // Keep the app body aligned to Android Chrome's visible viewport.
+  // The keyboard reduces visualViewport.height; applying it to the body
+  // prevents the unused page-colored strip below the input bar.
   (function () {
-    const setAppHeight = () => {
-      const height = window.visualViewport
-        ? window.visualViewport.height
-        : window.innerHeight;
-      document.documentElement.style.setProperty('--app-height', `${height}px`);
+    const body = document.getElementById('app-body');
+    let raf = 0;
+    const fitVisibleViewport = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const vv = window.visualViewport;
+        const height = Math.round(vv ? vv.height : window.innerHeight);
+        document.documentElement.style.setProperty('--app-height', height + 'px');
+        if (body) {
+          body.style.height = height + 'px';
+          body.style.maxHeight = height + 'px';
+        }
+      });
     };
-    setAppHeight();
-    window.addEventListener('resize', setAppHeight, { passive: true });
+    fitVisibleViewport();
+    window.addEventListener('resize', fitVisibleViewport, { passive: true });
+    window.addEventListener('orientationchange', fitVisibleViewport, { passive: true });
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', setAppHeight, { passive: true });
-      window.visualViewport.addEventListener('scroll', setAppHeight, { passive: true });
+      window.visualViewport.addEventListener('resize', fitVisibleViewport, { passive: true });
+      window.visualViewport.addEventListener('scroll', fitVisibleViewport, { passive: true });
     }
+    document.addEventListener('focusin', () => setTimeout(fitVisibleViewport, 250));
+    document.addEventListener('focusout', () => setTimeout(fitVisibleViewport, 250));
   })();
 </script>
 </body>

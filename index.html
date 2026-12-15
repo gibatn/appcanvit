@@ -22,6 +22,12 @@
       overscroll-behavior-y: none;
     }
 
+    /* Keep the app fitted to the visible screen when the Android keyboard opens. */
+    #app-body {
+      height: var(--app-height, 100dvh) !important;
+      min-height: 0;
+    }
+
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
@@ -2143,5 +2149,23 @@
     initExitGuard();
     goHome();
   </script>
+<script>
+  // Resize the app to the actually visible viewport so no empty strip remains
+  // between the weight-entry bar and the Android on-screen keyboard.
+  (function () {
+    const setAppHeight = () => {
+      const height = window.visualViewport
+        ? window.visualViewport.height
+        : window.innerHeight;
+      document.documentElement.style.setProperty('--app-height', `${height}px`);
+    };
+    setAppHeight();
+    window.addEventListener('resize', setAppHeight, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', setAppHeight, { passive: true });
+      window.visualViewport.addEventListener('scroll', setAppHeight, { passive: true });
+    }
+  })();
+</script>
 </body>
 </html>

@@ -183,29 +183,29 @@
           <div id="ui-duck-note" class="text-center text-[10px] font-bold text-slate-500 truncate"></div>
         </div>
 
-        <div class="grid grid-cols-4 gap-1 text-center">
+        <!-- HÀNG THÔNG SỐ CHÍNH: CÓ KG VỊT (ĐÃ TRỪ LỒNG) KẾ BÊN TỔNG CÂN -->
+        <div id="stats-row" class="grid grid-cols-5 gap-1 text-center">
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-1-val" class="text-[13px] sm:text-sm font-black text-[#0c3b6a] tabular-nums leading-tight truncate">0l • 0m</div>
+            <div id="stat-1-val" class="text-[12px] sm:text-sm font-black text-[#0c3b6a] tabular-nums leading-tight truncate">0l • 0m</div>
             <div id="stat-1-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Lồng • Mã</div>
           </div>
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-2-val" class="text-[13px] sm:text-sm font-black text-[#d84315] tabular-nums leading-tight truncate">0</div>
+            <div id="stat-2-val" class="text-[12px] sm:text-sm font-black text-[#d84315] tabular-nums leading-tight truncate">0</div>
             <div id="stat-2-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Tổng con</div>
           </div>
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-3-val" class="text-[13px] sm:text-sm font-black text-emerald-700 tabular-nums leading-tight truncate">0.00</div>
+            <div id="stat-3-val" class="text-[12px] sm:text-sm font-black text-emerald-700 tabular-nums leading-tight truncate">0.00</div>
             <div id="stat-3-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">TB kg/con</div>
           </div>
+          <div id="stat-net-box" class="bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300">
+            <div id="stat-net-val" class="text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate">0.0</div>
+            <div id="stat-net-lbl" class="text-[8px] font-extrabold text-emerald-700 leading-none truncate">kg vịt (đã trừ lồng)</div>
+          </div>
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-4-val" class="text-[13px] sm:text-sm font-black text-[#103c5c] tabular-nums leading-tight truncate">0.0</div>
+            <div id="stat-4-val" class="text-[12px] sm:text-sm font-black text-[#103c5c] tabular-nums leading-tight truncate">0.0</div>
             <div id="stat-4-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Tổng cân</div>
           </div>
         </div>
-
-        <button type="button" onclick="openSummaryModal()"
-          class="w-full py-1 px-2 rounded-lg border border-slate-300 bg-slate-50 text-[11px] font-extrabold text-[#103c5c] truncate">
-          <span id="ui-summary-bar">NHẬP GIÁ VỊT & TÍNH TIỀN</span>
-        </button>
 
         <div id="main-input-box" class="flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden">
           <div class="flex-1 min-w-0 px-2.5 py-1 flex flex-col justify-center">
@@ -285,7 +285,7 @@
           <span class="font-black text-amber-700 tabular-nums">- <span id="sum-tare-kg">0.0</span> kg</span>
         </div>
         <div class="border-t border-dashed border-slate-300 pt-1.5 flex justify-between items-baseline">
-          <span class="font-black text-slate-900">TỔNG KG VỊT:</span>
+          <span class="font-black text-slate-900">KG VỊT (ĐÃ TRỪ LỒNG):</span>
           <span class="text-xl font-black text-emerald-700 tabular-nums"><span id="sum-net-kg">0.0</span> kg</span>
         </div>
         <div class="pt-1 flex justify-between items-center text-xs bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
@@ -302,7 +302,7 @@
           </span>
         </div>
         <div class="flex items-center justify-between text-xs text-slate-700">
-          <span>Kg Vịt Y: <strong id="sum-y-net" class="text-slate-900 tabular-nums">0.0 kg</strong></span>
+          <span>Kg Vịt Y (đã trừ lồng): <strong id="sum-y-net" class="text-slate-900 tabular-nums">0.0 kg</strong></span>
           <span>Thành tiền: <strong id="sum-y-money" class="text-[#103c5c] tabular-nums">0 đ</strong></span>
         </div>
         <div>
@@ -322,7 +322,7 @@
           </span>
         </div>
         <div class="flex items-center justify-between text-xs text-slate-700">
-          <span>Kg Vịt Dạt: <strong id="sum-d-net" class="text-slate-900 tabular-nums">0.0 kg</strong></span>
+          <span>Kg Vịt Dạt (đã trừ lồng): <strong id="sum-d-net" class="text-slate-900 tabular-nums">0.0 kg</strong></span>
           <span>Thành tiền: <strong id="sum-d-money" class="text-amber-800 tabular-nums">0 đ</strong></span>
         </div>
         <div>
@@ -518,7 +518,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'app_can_vit_payment_v7';
+    const STORAGE_KEY = 'app_can_vit_payment_v8';
     const TARE_PRESETS = [5, 6, 7, 8];
 
     let state = {
@@ -579,6 +579,7 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('app_can_vit_payment_v7')
           || localStorage.getItem('app_can_vit_payment_v6')
           || localStorage.getItem('app_can_vit_clean_v5');
         if (raw) {
@@ -812,7 +813,7 @@
                           ${statusBadge}
                         </div>
                         <div class="text-[11px] font-bold text-slate-600 tabular-nums mt-1">
-                          Vịt: <strong class="text-emerald-700">${st.totalNetKg.toFixed(1)} kg</strong> • ${st.totalDuckBirds} con
+                          Vịt (đã trừ lồng): <strong class="text-emerald-700">${st.totalNetKg.toFixed(1)} kg</strong> • ${st.totalDuckBirds} con
                         </div>
                         ${payInfoHtml}
                       </div>
@@ -841,7 +842,7 @@
                 </div>
 
                 <div class="flex items-center justify-between text-xs font-extrabold text-slate-700 tabular-nums">
-                  <span>Tổng vịt: <strong class="text-emerald-700">${groupKg.toFixed(1)} kg</strong> • ${groupBirds} con</span>
+                  <span>Tổng vịt (đã trừ lồng): <strong class="text-emerald-700">${groupKg.toFixed(1)} kg</strong> • ${groupBirds} con</span>
                 </div>
 
                 <div class="bg-white rounded-xl border border-slate-200 p-2 space-y-1">
@@ -1518,15 +1519,24 @@
 
       updateToolbarNotes();
 
+      const netBox = document.getElementById('stat-net-box');
+      const netVal = document.getElementById('stat-net-val');
+      const netLbl = document.getElementById('stat-net-lbl');
+
       if (activeTab === 'tare') {
         document.getElementById('stat-1-val').textContent = `${st.totalTareCages}l • ${st.displayTareCodeCount}m`;
         document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
-        document.getElementById('stat-2-val').textContent = st.totalTareKg.toFixed(1);
-        document.getElementById('stat-2-lbl').textContent = 'Kg Lồng';
+        document.getElementById('stat-2-val').textContent = st.sampleCount;
+        document.getElementById('stat-2-lbl').textContent = trip.tareEstEnabled ? 'Mã mẫu' : 'Mã cân';
         document.getElementById('stat-3-val').textContent = st.avgKgPerCage.toFixed(2);
         document.getElementById('stat-3-lbl').textContent = 'TB kg/lồng';
-        document.getElementById('stat-4-val').textContent = st.sampleCount;
-        document.getElementById('stat-4-lbl').textContent = trip.tareEstEnabled ? 'Mã mẫu' : 'Mã đã cân';
+        netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
+        netVal.className = 'text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        netVal.textContent = st.totalNetKg.toFixed(1);
+        netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
+        netLbl.textContent = 'kg vịt (đã trừ lồng)';
+        document.getElementById('stat-4-val').textContent = st.totalTareKg.toFixed(1);
+        document.getElementById('stat-4-lbl').textContent = 'Tổng cân lồng';
       } else if (activeTab === 'duck_y') {
         document.getElementById('stat-1-val').textContent = `${st.y.cages}l • ${st.y.count}m`;
         document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
@@ -1534,6 +1544,11 @@
         document.getElementById('stat-2-lbl').textContent = 'Tổng con';
         document.getElementById('stat-3-val').textContent = st.avgY.toFixed(2);
         document.getElementById('stat-3-lbl').textContent = 'TB kg/con';
+        netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
+        netVal.className = 'text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        netVal.textContent = st.yNetKg.toFixed(1);
+        netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
+        netLbl.textContent = 'kg vịt (đã trừ lồng)';
         document.getElementById('stat-4-val').textContent = st.y.kg.toFixed(1);
         document.getElementById('stat-4-lbl').textContent = 'Tổng cân';
       } else {
@@ -1543,17 +1558,13 @@
         document.getElementById('stat-2-lbl').textContent = 'Tổng con';
         document.getElementById('stat-3-val').textContent = st.avgD.toFixed(2);
         document.getElementById('stat-3-lbl').textContent = 'TB kg/con';
+        netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
+        netVal.className = 'text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        netVal.textContent = st.dNetKg.toFixed(1);
+        netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
+        netLbl.textContent = 'kg vịt (đã trừ lồng)';
         document.getElementById('stat-4-val').textContent = st.d.kg.toFixed(1);
         document.getElementById('stat-4-lbl').textContent = 'Tổng cân';
-      }
-
-      const bar = document.getElementById('ui-summary-bar');
-      if (st.totalMoney > 0) {
-        bar.innerHTML = `TIỀN: <span class="text-red-700">${formatMoney(st.totalMoney)}đ</span> • VỊT: ${st.totalNetKg.toFixed(1)}kg • TB: <span class="text-emerald-700">${st.avgTotal.toFixed(2)}</span>`;
-      } else if (st.totalNetKg > 0 || st.totalDuckBirds > 0) {
-        bar.textContent = `VỊT: ${st.totalNetKg.toFixed(1)} KG • ${st.totalDuckBirds} CON • TB ${st.avgTotal.toFixed(2)} • TÍNH TIỀN`;
-      } else {
-        bar.textContent = 'NHẬP GIÁ VỊT & TÍNH TIỀN';
       }
     }
 
@@ -2021,9 +2032,9 @@
         `BẢNG KÊ CÂN VỊT: ${batch ? batch.name + ' - ' : ''}${trip.name}`,
         `- Tổng cân vịt: ${st.totalDuckGrossKg.toFixed(1)} kg (${st.totalDuckCages} lồng)`,
         `- Trừ tổng cân lồng: ${st.deductedTareKg.toFixed(1)} kg (${st.deductedTareCages} lồng${st.isExcessCages ? ', dư ' + st.excessCages + ' lồng' : ''})`,
-        `=> TỔNG KG VỊT: ${st.totalNetKg.toFixed(1)} kg | ${st.totalDuckBirds} con | TB ${st.avgTotal.toFixed(2)} kg/con`,
-        st.y.cages > 0 ? `• Vịt Y: ${st.yNetKg.toFixed(1)} kg (${st.y.cages} lồng, ${st.y.birds} con, TB ${st.avgY.toFixed(2)} kg/con)${st.priceY > 0 ? ' × ' + formatMoney(st.priceY) + ' = ' + formatMoney(st.moneyY) + ' đ' : ''}` : '',
-        st.d.cages > 0 ? `• Vịt Dạt: ${st.dNetKg.toFixed(1)} kg (${st.d.cages} lồng, ${st.d.birds} con, TB ${st.avgD.toFixed(2)} kg/con)${st.priceD > 0 ? ' × ' + formatMoney(st.priceD) + ' = ' + formatMoney(st.moneyD) + ' đ' : ''}` : '',
+        `=> KG VỊT (ĐÃ TRỪ LỒNG): ${st.totalNetKg.toFixed(1)} kg | ${st.totalDuckBirds} con | TB ${st.avgTotal.toFixed(2)} kg/con`,
+        st.y.cages > 0 ? `• Vịt Y (đã trừ lồng): ${st.yNetKg.toFixed(1)} kg (${st.y.cages} lồng, ${st.y.birds} con, TB ${st.avgY.toFixed(2)} kg/con)${st.priceY > 0 ? ' × ' + formatMoney(st.priceY) + ' = ' + formatMoney(st.moneyY) + ' đ' : ''}` : '',
+        st.d.cages > 0 ? `• Vịt Dạt (đã trừ lồng): ${st.dNetKg.toFixed(1)} kg (${st.d.cages} lồng, ${st.d.birds} con, TB ${st.avgD.toFixed(2)} kg/con)${st.priceD > 0 ? ' × ' + formatMoney(st.priceD) + ' = ' + formatMoney(st.moneyD) + ' đ' : ''}` : '',
         st.totalMoney > 0 ? `=> TỔNG TIỀN: ${formatMoney(st.totalMoney)} VNĐ` : '',
         payLine
       ].filter(Boolean).join('\n');

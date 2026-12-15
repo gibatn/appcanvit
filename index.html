@@ -1129,7 +1129,43 @@
         else tripsByBatch.set(t.batchId, [t]);
       });
 
-      container.innerHTML = state.batches.map(batch => {
+      const batchThemes = [
+        {
+          card: 'border-2 border-sky-500 bg-sky-50/30 shadow-sm',
+          header: 'bg-sky-100/80 border-b-2 border-sky-300',
+          title: 'text-sky-950',
+          badge: 'bg-sky-700 text-white',
+          caret: 'text-sky-700',
+          accentStyle: 'border-left: 6px solid #0284c7;'
+        },
+        {
+          card: 'border-2 border-emerald-500 bg-emerald-50/30 shadow-sm',
+          header: 'bg-emerald-100/80 border-b-2 border-emerald-300',
+          title: 'text-emerald-950',
+          badge: 'bg-emerald-700 text-white',
+          caret: 'text-emerald-700',
+          accentStyle: 'border-left: 6px solid #059669;'
+        },
+        {
+          card: 'border-2 border-amber-500 bg-amber-50/30 shadow-sm',
+          header: 'bg-amber-100/80 border-b-2 border-amber-300',
+          title: 'text-amber-950',
+          badge: 'bg-amber-600 text-white',
+          caret: 'text-amber-700',
+          accentStyle: 'border-left: 6px solid #d97706;'
+        },
+        {
+          card: 'border-2 border-indigo-500 bg-indigo-50/30 shadow-sm',
+          header: 'bg-indigo-100/80 border-b-2 border-indigo-300',
+          title: 'text-indigo-950',
+          badge: 'bg-indigo-700 text-white',
+          caret: 'text-indigo-700',
+          accentStyle: 'border-left: 6px solid #4f46e5;'
+        }
+      ];
+
+      container.innerHTML = state.batches.map((batch, batchIdx) => {
+        const theme = batchThemes[batchIdx % batchThemes.length];
         const groupTrips = tripsByBatch.get(batch.id) || [];
         let groupKg = 0, groupBirds = 0, groupMoney = 0, groupCash = 0, groupBank = 0;
 
@@ -1206,15 +1242,15 @@
         );
 
         return `
-          <div class="rounded-2xl border-2 border-slate-300 bg-white overflow-hidden">
-            <div class="bg-slate-50 p-3 border-b border-slate-200 space-y-2">
+          <div style="${theme.accentStyle}" class="rounded-2xl ${theme.card} overflow-hidden">
+            <div class="${theme.header} p-3 space-y-2">
               <div onclick="toggleBatchCollapse('${batch.id}')" class="cursor-pointer space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-xs font-black text-[#103c5c]">${isCollapsed ? '▶' : '▼'}</span>
-                    <h2 class="font-black text-base text-[#103c5c] truncate">${batch.name}</h2>
+                    <span class="text-xs font-black ${theme.caret}">${isCollapsed ? '▶' : '▼'}</span>
+                    <h2 class="font-black text-base ${theme.title} truncate">${batch.name}</h2>
                   </div>
-                  <span class="text-[10px] font-extrabold bg-[#103c5c] text-white px-2 py-0.5 rounded-full shrink-0">${groupTrips.length} xe</span>
+                  <span class="text-[10px] font-extrabold ${theme.badge} px-2 py-0.5 rounded-full shrink-0">${groupTrips.length} xe</span>
                 </div>
 
                 <div class="flex items-center justify-between text-xs font-extrabold text-slate-700 tabular-nums">

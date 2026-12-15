@@ -35,7 +35,7 @@
     }
   </style>
 </head>
-<body class="h-dvh flex flex-col overflow-hidden bg-slate-100">
+<body id="app-body" class="h-screen flex flex-col overflow-hidden bg-slate-100">
 
   <div id="toast" hidden class="fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-3.5 py-1.5 rounded-full text-xs font-extrabold pointer-events-none whitespace-nowrap">
     Đã lưu
@@ -122,7 +122,7 @@
         </div>
       </header>
 
-      <main id="grid-scroll-area" class="flex-1 overflow-y-auto p-1 min-h-0">
+      <main id="grid-scroll-area" class="flex-1 overflow-y-auto p-1 min-h-0 bg-slate-200/50">
         <div id="grid-cards" class="grid grid-cols-5 gap-1"></div>
       </main>
 
@@ -209,7 +209,7 @@
 
         <div id="main-input-box" class="flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden">
           <div class="flex-1 min-w-0 px-2.5 py-1 flex flex-col justify-center">
-            <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none">Nhập số cân</span>
+            <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none truncate">Nhập số cân</span>
             <input id="main-weight-input" type="text" inputmode="decimal" autocomplete="off"
               placeholder="VD: 345 → 34.5"
               onfocus="guardFocus(this)"
@@ -518,7 +518,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'app_can_vit_payment_v8';
+    const STORAGE_KEY = 'app_can_vit_payment_v9';
     const TARE_PRESETS = [5, 6, 7, 8];
 
     let state = {
@@ -579,6 +579,7 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('app_can_vit_payment_v8')
           || localStorage.getItem('app_can_vit_payment_v7')
           || localStorage.getItem('app_can_vit_payment_v6')
           || localStorage.getItem('app_can_vit_clean_v5');
@@ -638,19 +639,45 @@
       return Math.round(Number(n) || 0).toLocaleString('vi-VN');
     }
 
-    function scrollGridToBottom() {
+    function syncAppViewportHeight() {
+      const bodyEl = document.getElementById('app-body');
+      if (!bodyEl) return;
+      if (window.visualViewport) {
+        const vv = window.visualViewport;
+        const h = Math.round(vv.height);
+        const topOffset = Math.max(0, Math.round(vv.offsetTop || 0));
+        bodyEl.style.height = h + 'px';
+        bodyEl.style.transform = topOffset > 0 ? `translateY(${topOffset}px)` : '';
+      } else {
+        bodyEl.style.height = window.innerHeight + 'px';
+        bodyEl.style.transform = '';
+      }
+    }
+
+    function scrollGridToLatest() {
       const area = document.getElementById('grid-scroll-area');
-      if (area) {
-        area.scrollTop = area.scrollHeight;
+      if (!area) return;
+      area.scrollTop = area.scrollHeight;
+      const latestItem = area.querySelector('[data-latest-entry="1"]');
+      if (latestItem && typeof latestItem.scrollIntoView === 'function') {
+        latestItem.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' });
       }
     }
 
     function bindViewportScroll() {
+      syncAppViewportHeight();
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => {
-          setTimeout(scrollGridToBottom, 50);
-        });
+        const onVvChange = () => {
+          syncAppViewportHeight();
+          setTimeout(scrollGridToLatest, 40);
+        };
+        window.visualViewport.addEventListener('resize', onVvChange);
+        window.visualViewport.addEventListener('scroll', onVvChange);
       }
+      window.addEventListener('resize', () => {
+        syncAppViewportHeight();
+        setTimeout(scrollGridToLatest, 40);
+      });
     }
 
     function initExitGuard() {
@@ -1022,7 +1049,10 @@
         renderWeighScreen();
         showToast('Đã tự mở khóa để nhập tiếp');
       }
-      setTimeout(scrollGridToBottom, 60);
+      setTimeout(() => {
+        syncAppViewportHeight();
+        scrollGridToLatest();
+      }, 60);
     }
 
     function confirmUnlockTrip() {
@@ -1324,6 +1354,18 @@
       }
       inputEl.value = val;
 
+      const inputLbl = document.getElementById('ui-input-label');
+      if (inputLbl) {
+        if (state.auto3Digits && !val.includes('.') && /^\d{1,2}$/.test(val)) {
+          const base = parseInt(val, 10);
+          const minKg = (base * 10 / 10).toFixed(1);
+          const maxKg = ((base * 10 + 9) / 10).toFixed(1);
+          inputLbl.textContent = `Đang gõ "${val}" → thêm 1 số tự lưu ${minKg}–${maxKg} kg`;
+        } else {
+          inputLbl.textContent = trip && trip.isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân';
+        }
+      }
+
       if (state.auto3Digits && !val.includes('.') && /^\d{3}$/.test(val)) {
         const num = parseInt(val, 10);
         if (num > 0) {
@@ -1396,7 +1438,9 @@
       saveState();
       refreshBadgesAndStats();
       renderGrid();
-      scrollGridToBottom();
+      const inputLblAfter = document.getElementById('ui-input-label');
+      if (inputLblAfter) inputLblAfter.textContent = `Đã lưu ${weight.toFixed(1)} kg • Nhập tiếp`;
+      scrollGridToLatest();
     }
 
     function renderWeighScreen() {
@@ -1424,7 +1468,7 @@
       const inputBox = document.getElementById('main-input-box');
       const inputLbl = document.getElementById('ui-input-label');
       inputBox.className = 'flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden';
-      inputLbl.className = 'text-[9px] font-extrabold text-[#103c5c] leading-none';
+      inputLbl.className = 'text-[9px] font-extrabold text-[#103c5c] leading-none truncate';
       inputLbl.textContent = isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân';
 
       const activeCls = 'py-1.5 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1';
@@ -1586,10 +1630,12 @@
         let sumCages = 0;
         let sumBirds = 0;
         let hasData = false;
+        let hasLatestInCard = false;
         let cellsHtml = '';
 
         for (let r = 0; r < 5; r++) {
-          const item = list[start + r];
+          const itemIdx = start + r;
+          const item = list[itemIdx];
           if (item) {
             hasData = true;
             const w = Number(item.weight) || 0;
@@ -1599,14 +1645,20 @@
             sumCages += c;
             sumBirds += b;
 
+            const isLatest = itemIdx === (list.length - 1);
+            if (isLatest) hasLatestInCard = true;
+            const latestAttr = isLatest ? 'data-latest-entry="1"' : '';
+
             if (w === 0) {
-              cellsHtml += `<div class="text-right pr-1 py-[1px] font-bold text-[13px] leading-tight tabular-nums text-amber-700/70">0.0</div>`;
+              const zeroCls = isLatest ? 'bg-amber-100 rounded ring-1 ring-amber-400 text-amber-900' : 'text-amber-700/70';
+              cellsHtml += `<div ${latestAttr} class="text-right pr-1 py-[1px] font-bold text-[13px] leading-tight tabular-nums ${zeroCls}">0.0</div>`;
             } else {
               const tag = isDuck ? `${c}L/${b}c` : `${c}l`;
+              const rowCls = isLatest ? 'bg-amber-100 rounded px-1 -mx-0.5 ring-1 ring-amber-400' : 'px-1';
               cellsHtml += `
-                <div class="flex items-baseline justify-between px-1 py-[1px] leading-tight tabular-nums">
-                  <span class="text-[8px] font-bold text-slate-400">${tag}</span>
-                  <span class="font-extrabold text-[13px] text-slate-900">${w.toFixed(1)}</span>
+                <div ${latestAttr} class="flex items-baseline justify-between ${rowCls} py-[1px] leading-tight tabular-nums">
+                  <span class="text-[8px] font-bold ${isLatest ? 'text-amber-800' : 'text-slate-400'}">${tag}</span>
+                  <span class="font-extrabold text-[13px] ${isLatest ? 'text-red-700' : 'text-slate-900'}">${w.toFixed(1)}</span>
                 </div>
               `;
             }
@@ -1617,9 +1669,10 @@
 
         sumKg = Math.round(sumKg * 10) / 10;
         const clickHandler = hasData ? `onclick="openEditColModal(${cardIdx})"` : '';
+        const cardBorder = hasLatestInCard ? 'border-amber-500 ring-1 ring-amber-400' : 'border-slate-300';
 
         html += `
-          <div ${clickHandler} class="bg-white rounded-md border border-slate-300 pt-3.5 pb-1 px-0.5 relative flex flex-col justify-between ${hasData ? 'cursor-pointer' : ''}">
+          <div ${clickHandler} class="bg-white rounded-md border ${cardBorder} pt-3.5 pb-1 px-0.5 relative flex flex-col justify-between ${hasData ? 'cursor-pointer' : ''}">
             <span class="absolute top-0 left-0 bg-[#103c5c] text-white text-[9px] font-extrabold px-1 py-[1px] rounded-tl-md rounded-br-md leading-none tabular-nums">
               ${milestone}
             </span>
@@ -1639,7 +1692,7 @@
       }
 
       document.getElementById('grid-cards').innerHTML = html;
-      scrollGridToBottom();
+      scrollGridToLatest();
     }
 
     function openEditColModal(cardIdx) {

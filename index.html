@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>App Cân Vịt - Sổ Cân 5 Cột</title>
+  <title>App Cân Vịt V9 - Offline</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -22,12 +22,6 @@
       overscroll-behavior-y: none;
     }
 
-    /* Keep the app fitted to the visible screen when the Android keyboard opens. */
-    #app-body {
-      height: var(--app-height, 100dvh);
-      min-height: 0;
-    }
-
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
@@ -39,15 +33,111 @@
     [hidden] {
       display: none !important;
     }
+
+    /* Thẻ 5 ô bo tròn kiểu sổ cân mẫu, số to rõ (17px đậm 800), nén khoảng thở để đủ 5 số */
+    .weigh-card {
+      border-radius: 12px !important;
+      padding-top: 11px !important;
+      padding-bottom: 3px !important;
+      padding-left: 3px !important;
+      padding-right: 3px !important;
+    }
+
+    .weigh-row {
+      padding-top: 0px !important;
+      padding-bottom: 0px !important;
+      line-height: 1.06 !important;
+      min-height: 18px;
+    }
+
+    .weigh-row-val {
+      font-size: 17px !important;
+      font-weight: 800 !important;
+      line-height: 1.06 !important;
+      letter-spacing: -0.025em;
+    }
+
+    .weigh-row-tag {
+      font-size: 7px !important;
+      line-height: 1 !important;
+      letter-spacing: -0.02em;
+    }
+
+    .weigh-empty {
+      height: 18px !important;
+    }
+
+    .weigh-sum-box {
+      margin-top: 2px !important;
+      padding-top: 2px !important;
+    }
+
+    .weigh-sum-val {
+      font-size: 17px !important;
+      font-weight: 800 !important;
+      line-height: 1.08 !important;
+      letter-spacing: -0.025em;
+    }
+    /* Bàn phím số tích hợp ngay trên web, không kích hoạt bàn phím hệ thống */
+    #custom-numpad {
+      background: #e2e8f0;
+      border-top: 1px solid #cbd5e1;
+      padding: 4px 5px 5px 5px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .numpad-key {
+      height: 38px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .numpad-key:active {
+      background: #cbd5e1;
+    }
+
+    .numpad-key-fn {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .numpad-key-ok {
+      background: #103c5c;
+      color: #ffffff;
+      border-color: #103c5c;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .numpad-key-ok:active {
+      background: #0b2c44;
+    }
   </style>
 </head>
 <body id="app-body" class="h-screen flex flex-col overflow-hidden bg-slate-100">
 
-  <div id="toast" hidden class="fixed top-12 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-3.5 py-1.5 rounded-full text-xs font-extrabold pointer-events-none whitespace-nowrap">
+  <div id="toast" hidden class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-red-600 text-white px-4 py-2 rounded-full text-xs font-black border-2 border-white shadow-lg pointer-events-none whitespace-nowrap">
     Đã lưu
   </div>
 
-  <div class="flex flex-col flex-1 min-h-0 w-full max-w-lg mx-auto bg-slate-100">
+  <div class="flex flex-col h-full w-full max-w-lg mx-auto bg-slate-100">
 
     <!-- MÀN HÌNH 1: DANH SÁCH NHÓM & XE -->
     <div id="view-home" class="flex flex-col h-full">
@@ -75,16 +165,28 @@
         <span class="font-extrabold text-emerald-700 tabular-nums" id="home-total-summary">0.0 kg</span>
       </div>
 
+      <div hidden class="bg-slate-50 border-b border-slate-200 px-3 py-1 shrink-0 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="text-[11px] font-bold text-slate-500 shrink-0">Sổ của:</span>
+          <span id="ui-owner-name-badge" class="text-xs font-black text-[#103c5c] truncate">Chưa đặt tên</span>
+          <span id="sheet-sync-status" class="text-[10px] font-semibold text-slate-400 truncate"></span>
+        </div>
+        <button type="button" onclick="openSheetConfigModal()"
+          class="px-2 py-0.5 rounded-md text-slate-500 hover:text-[#103c5c] font-bold text-[11px] shrink-0 active:bg-slate-200/70">
+          •••
+        </button>
+      </div>
+
       <main id="home-list-container" class="flex-1 overflow-y-auto p-2.5 space-y-3 min-h-0"></main>
     </div>
 
     <!-- MÀN HÌNH 2: SỔ CÂN 5 CỘT CHI TIẾT CỦA TỪNG XE -->
-    <div id="view-weigh" hidden class="flex flex-col flex-1 min-h-0">
+    <div id="view-weigh" hidden class="flex flex-col h-full">
 
       <header class="bg-[#103c5c] text-white shrink-0">
-        <div class="flex items-center justify-between px-2 py-1.5 gap-1">
+        <div class="flex items-center justify-between px-2 py-1 gap-1">
           <button type="button" onclick="goHome()"
-            class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white text-xs font-black shrink-0 flex items-center gap-1 active:bg-white/25">
+            class="px-2 py-1 rounded-lg bg-white/15 text-white text-xs font-black shrink-0 flex items-center gap-1 active:bg-white/25">
             <span>← Nhóm</span>
           </button>
 
@@ -99,11 +201,11 @@
 
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="btn-save-header" onclick="handleSaveToggle()"
-              class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-black">
+              class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">
               LƯU
             </button>
             <button type="button" onclick="openSummaryModal()"
-              class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white text-[11px] font-extrabold active:bg-white/25">
+              class="px-2.5 py-1 rounded-lg bg-white/15 text-white text-[11px] font-extrabold active:bg-white/25">
               Tính tiền
             </button>
           </div>
@@ -111,17 +213,17 @@
 
         <div class="grid grid-cols-3 bg-[#0b2c44] text-xs font-extrabold">
           <button type="button" id="tab-tare" onclick="switchTab('tare')"
-            class="py-1.5 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
+            class="py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
             <span>CÂN LỒNG</span>
             <span id="badge-tare" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span>
           </button>
           <button type="button" id="tab-duck_y" onclick="switchTab('duck_y')"
-            class="py-1.5 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1">
+            class="py-1 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1">
             <span>VỊT Y</span>
             <span id="badge-duck_y" class="text-[10px] bg-white/20 px-1.5 rounded-full tabular-nums">0l</span>
           </button>
           <button type="button" id="tab-duck_d" onclick="switchTab('duck_d')"
-            class="py-1.5 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
+            class="py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
             <span>VỊT DẠT</span>
             <span id="badge-duck_d" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span>
           </button>
@@ -129,13 +231,13 @@
       </header>
 
       <main id="grid-scroll-area" class="flex-1 overflow-y-auto p-1 min-h-0 bg-slate-200/50">
-        <div id="grid-cards" class="grid grid-cols-5 gap-1"></div>
+        <div id="grid-cards" class="grid grid-cols-5 gap-1.5"></div>
       </main>
 
-      <section class="bg-white border-t border-slate-300 px-2 pt-1 pb-1.5 shrink-0 space-y-1">
+      <section class="bg-white border-t border-slate-300 px-2 pt-1 pb-1 shrink-0 space-y-0.5">
 
         <div id="toolbar-tare" hidden class="space-y-0.5">
-          <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-1 rounded-lg border border-slate-200 text-[11px]">
+          <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-0.5 rounded-lg border border-slate-200 text-[11px]">
             <div class="flex items-center gap-0.5 shrink-0">
               <button type="button" id="btn-tare-c5" onclick="setTarePerBatch(5)" class="px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]">5l</button>
               <button type="button" id="btn-tare-c6" onclick="setTarePerBatch(6)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">6l</button>
@@ -144,11 +246,11 @@
               <input id="input-tare-per-batch" type="tel" inputmode="numeric" value="5"
                 onfocus="guardFocus(this); this.select();"
                 oninput="updateTarePerBatch(this)"
-                class="w-7 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#103c5c]">
+                class="w-7 h-5 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#103c5c]">
             </div>
 
             <button type="button" id="btn-tare-est" onclick="toggleTareEstimate()"
-              class="px-1.5 py-1 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300">
+              class="px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300">
               Ước tính: TẮT
             </button>
 
@@ -157,15 +259,15 @@
               <input id="input-tare-total-cages" type="tel" inputmode="numeric" value="200"
                 onfocus="guardFocus(this); this.select();"
                 oninput="updateTareTotalCages(this)"
-                class="w-11 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#d84315]">
+                class="w-11 h-5 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#d84315]">
               <span class="text-[10px] font-bold text-slate-500">l</span>
             </div>
           </div>
-          <div id="ui-tare-note" class="text-center text-[10px] font-bold text-slate-500 truncate"></div>
+          <div id="ui-tare-note" hidden></div>
         </div>
 
         <div id="toolbar-duck" class="space-y-0.5">
-          <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-1 rounded-lg border border-slate-200 text-[11px]">
+          <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-0.5 rounded-lg border border-slate-200 text-[11px]">
             <div class="flex items-center gap-0.5 shrink-0">
               <button type="button" id="btn-cages-1" onclick="setDuckCagesPerBatch(1)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">1 Lồng</button>
               <button type="button" id="btn-cages-2" onclick="setDuckCagesPerBatch(2)" class="px-1.5 py-0.5 rounded font-extrabold border bg-emerald-700 text-white border-emerald-700">2 Lồng</button>
@@ -173,7 +275,7 @@
               <input id="input-cages-per-batch" type="tel" inputmode="numeric" value="2"
                 onfocus="guardFocus(this); this.select();"
                 oninput="handleCustomCagesInput(this)"
-                class="w-7 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-slate-900">
+                class="w-7 h-5 text-center rounded border border-slate-300 bg-white font-black text-xs text-slate-900">
             </div>
 
             <div class="flex items-center gap-0.5 shrink-0">
@@ -182,48 +284,47 @@
               <input id="input-birds-per-cage" type="tel" inputmode="numeric" value="4"
                 onfocus="guardFocus(this); this.select();"
                 oninput="handleCustomBirdsInput(this)"
-                class="w-7 h-6 text-center rounded border-2 border-slate-300 bg-white font-black text-xs text-slate-900">
+                class="w-7 h-5 text-center rounded border-2 border-slate-300 bg-white font-black text-xs text-slate-900">
               <span class="text-[10px] font-bold text-slate-500">c/l</span>
             </div>
           </div>
-          <div id="ui-duck-note" class="text-center text-[10px] font-bold text-slate-500 truncate"></div>
+          <div id="ui-duck-note" hidden></div>
         </div>
 
-        <!-- HÀNG THÔNG SỐ CHÍNH: CÓ KG VỊT (ĐÃ TRỪ LỒNG) KẾ BÊN TỔNG CÂN -->
         <div id="stats-row" class="grid grid-cols-5 gap-1 text-center">
-          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-1-val" class="text-[12px] sm:text-sm font-black text-[#0c3b6a] tabular-nums leading-tight truncate">0l • 0m</div>
-            <div id="stat-1-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Lồng • Mã</div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
+            <div id="stat-1-val" class="text-[13px] sm:text-[15px] font-black text-[#0c3b6a] tabular-nums leading-tight tracking-tight">0l • 0m</div>
+            <div id="stat-1-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">Lồng • Mã</div>
           </div>
-          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-2-val" class="text-[12px] sm:text-sm font-black text-[#d84315] tabular-nums leading-tight truncate">0</div>
-            <div id="stat-2-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Tổng con</div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
+            <div id="stat-2-val" class="text-[13px] sm:text-[15px] font-black text-[#d84315] tabular-nums leading-tight tracking-tight">0</div>
+            <div id="stat-2-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">Tổng con</div>
           </div>
-          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-3-val" class="text-[12px] sm:text-sm font-black text-emerald-700 tabular-nums leading-tight truncate">0.00</div>
-            <div id="stat-3-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">TB kg/con</div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
+            <div id="stat-3-val" class="text-[13px] sm:text-[15px] font-black text-emerald-700 tabular-nums leading-tight tracking-tight">0.00</div>
+            <div id="stat-3-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">TB kg/con</div>
           </div>
-          <div id="stat-net-box" class="bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300">
-            <div id="stat-net-val" class="text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate">0.0</div>
-            <div id="stat-net-lbl" class="text-[8px] font-extrabold text-emerald-700 leading-none truncate">kg vịt (đã trừ lồng)</div>
+          <div id="stat-net-box" class="bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400">
+            <div id="stat-net-val" class="text-[13px] sm:text-[15px] font-black text-emerald-800 tabular-nums leading-tight tracking-tight">0.0</div>
+            <div id="stat-net-lbl" class="text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5">kg vịt (đã trừ lồng)</div>
           </div>
-          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-4-val" class="text-[12px] sm:text-sm font-black text-[#103c5c] tabular-nums leading-tight truncate">0.0</div>
-            <div id="stat-4-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Tổng cân</div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
+            <div id="stat-4-val" class="text-[13px] sm:text-[15px] font-black text-[#103c5c] tabular-nums leading-tight tracking-tight">0.0</div>
+            <div id="stat-4-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">Tổng cân</div>
           </div>
         </div>
 
         <div id="main-input-box" class="flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden">
-          <div class="flex-1 min-w-0 px-2.5 py-1 flex flex-col justify-center">
+          <div class="flex-1 min-w-0 px-2 py-0.5 flex flex-col justify-center">
             <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none truncate">Nhập số cân</span>
-            <input id="main-weight-input" type="text" inputmode="decimal"
-              autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false"
-              enterkeyhint="done" data-form-type="other"
-              placeholder="VD: 345 → 34.5"
-              onfocus="guardFocus(this)"
-              oninput="handleMainWeightInput(this)"
-              onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitManualWeight(); }"
-              class="w-full min-w-0 text-lg sm:text-xl font-black text-slate-900 tabular-nums leading-tight focus:outline-none bg-transparent">
+            <input id="main-weight-input" type="text" readonly
+              name="weigh_val_no_autofill"
+              autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+              data-form-type="other" data-lpignore="true" data-1p-ignore="true"
+              placeholder="Gõ 3 số (VD: 345)"
+              onclick="openWebNumpad()"
+              onfocus="openWebNumpad()"
+              class="w-full min-w-0 text-xl sm:text-2xl font-black text-slate-900 tabular-nums leading-tight focus:outline-none bg-transparent cursor-pointer">
           </div>
 
           <button type="button" id="btn-auto3" onclick="toggleAuto3()"
@@ -233,9 +334,40 @@
           </button>
 
           <button type="button" onclick="submitManualWeight()"
-            class="px-3.5 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
+            class="px-3 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
             NHẬP
           </button>
+        </div>
+
+        <div id="custom-numpad">
+          <div class="numpad-grid">
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('1')">1</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('2')">2</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('3')">3</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('4')">4</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('5')">5</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('6')">6</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('7')">7</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('8')">8</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('9')">9</button>
+            <button type="button" class="numpad-key numpad-key-fn" onclick="numpadClear()">C</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('0')">0</button>
+            <button type="button" class="numpad-key numpad-key-fn" onclick="numpadBackspace()">⌫</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1 mt-1">
+            <button type="button" onclick="numpadClear()"
+              class="py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-extrabold text-xs active:bg-slate-200">
+              Xóa
+            </button>
+            <button type="button" onclick="toggleWebNumpad()"
+              class="py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 font-bold text-xs active:bg-slate-200">
+              Ẩn phím
+            </button>
+            <button type="button" onclick="submitManualWeight()"
+              class="py-1.5 rounded-lg bg-[#103c5c] text-white font-black text-xs active:bg-[#0b2c44]">
+              NHẬP NGAY
+            </button>
+          </div>
         </div>
 
       </section>
@@ -243,7 +375,7 @@
 
   </div>
 
-  <!-- MODAL 1: CHỈNH SỬA CÂY 5 MÃ CÂN -->
+  <!-- MODALS -->
   <div id="modal-edit-col" hidden onclick="if(event.target===this) closeModal('modal-edit-col')"
     class="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl w-full max-w-sm p-4 border border-slate-200 space-y-2.5">
@@ -254,14 +386,11 @@
         </div>
         <button type="button" onclick="closeModal('modal-edit-col')" class="w-8 h-8 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
       </div>
-
       <p class="text-[11px] text-slate-500 leading-snug">
-        Nhập <strong>0</strong> hoặc xóa trắng để đưa ô đó về <strong>0.0</strong> giữ nguyên vị trí (không làm nhảy tổng các cột sau).
+        Nhập <strong>0</strong> hoặc xóa trắng để đưa ô đó về <strong>0.0</strong> giữ nguyên vị trí.
       </p>
-
       <div id="edit-col-headers" class="grid grid-cols-12 gap-1.5 text-[11px] font-bold text-slate-400 px-0.5"></div>
       <div id="edit-col-rows" class="space-y-1.5"></div>
-
       <div class="grid grid-cols-2 gap-2 pt-2">
         <button type="button" onclick="closeModal('modal-edit-col')" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-xs">HỦY</button>
         <button type="button" onclick="saveEditColumn()" class="py-2.5 rounded-xl bg-[#103c5c] text-white font-extrabold text-xs">LƯU CÂY NÀY</button>
@@ -269,7 +398,6 @@
     </div>
   </div>
 
-  <!-- MODAL 2: TỔNG KẾT & TÍNH TIỀN + THANH TOÁN -->
   <div id="modal-summary" hidden onclick="if(event.target===this) closeModal('modal-summary')"
     class="fixed inset-0 z-40 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full max-w-md p-4 max-h-[92dvh] overflow-y-auto space-y-2.5">
@@ -413,7 +541,76 @@
     </div>
   </div>
 
-  <!-- MODAL 3: TẠO / ĐỔI TÊN NHÓM BỰ (ĐỢT CÂN) -->
+  <div id="modal-welcome-name" hidden
+    class="fixed inset-0 z-50 bg-[#103c5c]/90 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-xs p-5 space-y-3 border-2 border-amber-400">
+      <div class="text-center space-y-1">
+        <div class="text-3xl">👋</div>
+        <h3 id="welcome-modal-title" class="text-lg font-black text-[#103c5c]">Đặt tên & mật khẩu sổ cân</h3>
+        <p id="welcome-modal-desc" class="text-xs text-slate-600 leading-relaxed">
+          Tạo tên mới kèm mật khẩu để khóa tên. Nếu đã có TK thì chọn "Đã có TK" để nhập tên + mật khẩu lấy dữ liệu.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-black">
+        <button type="button" id="btn-auth-mode-register" onclick="setWelcomeAuthMode('register')"
+          class="py-1.5 rounded-lg bg-[#103c5c] text-white">
+          Tạo tên mới
+        </button>
+        <button type="button" id="btn-auth-mode-login" onclick="setWelcomeAuthMode('login')"
+          class="py-1.5 rounded-lg bg-transparent text-slate-700">
+          Đã có TK
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <div>
+          <label for="input-welcome-name" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tên sổ / Tên của bạn</label>
+          <input id="input-welcome-name" type="text" placeholder="VD: Bảo, Anh Hai, Nam..."
+            oninput="clearWelcomeError()"
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); document.getElementById('input-welcome-password').focus(); }"
+            class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-black text-base text-center text-slate-900 focus:outline-none">
+        </div>
+        <div>
+          <label for="input-welcome-password" class="block text-[11px] font-extrabold text-slate-600 mb-1">Mật khẩu / Mã PIN</label>
+          <input id="input-welcome-password" type="password" placeholder="Nhập mật khẩu..."
+            oninput="clearWelcomeError()"
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmWelcomeName(); }"
+            class="w-full py-2 px-3 rounded-xl border-2 border-slate-300 font-bold text-base text-center text-slate-900 focus:border-[#103c5c] focus:outline-none">
+        </div>
+      </div>
+
+      <p id="welcome-name-error" hidden class="text-xs font-black text-red-600 bg-red-50 border border-red-300 rounded-xl px-3 py-2 text-center leading-snug"></p>
+      <p id="welcome-name-info" hidden class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-center leading-snug"></p>
+
+      <button type="button" id="btn-welcome-submit" onclick="confirmWelcomeName()"
+        class="w-full py-3 rounded-xl bg-amber-400 text-slate-950 font-black text-sm active:bg-amber-500">
+        KHÓA TÊN & BẮT ĐẦU CÂN
+      </button>
+    </div>
+  </div>
+
+  <div id="modal-sheet-config" hidden onclick="if(event.target===this) closeModal('modal-sheet-config')"
+    class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-[#103c5c]">Cài đặt đồng bộ dữ liệu</h3>
+        <button type="button" onclick="closeModal('modal-sheet-config')" class="w-7 h-7 rounded-lg bg-slate-100 font-black text-slate-600">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-600 leading-relaxed">
+        Dán link Web App (<code class="text-[10px]">.../exec</code>) để tự động lưu sổ của <strong id="cfg-owner-label">bạn</strong> vào tab riêng trên hệ thống.
+      </p>
+      <input id="input-gas-url" type="text" placeholder="https://script.google.com/macros/s/.../exec"
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveSheetConfigModal(); }"
+        class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-semibold text-xs text-slate-900 focus:outline-none">
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" onclick="closeModal('modal-sheet-config')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Đóng</button>
+        <button type="button" onclick="syncNowToSheet(true)" class="py-2 rounded-xl bg-emerald-700 font-black text-xs text-white">Đẩy ngay</button>
+        <button type="button" onclick="saveSheetConfigModal()" class="py-2 rounded-xl bg-[#103c5c] font-black text-xs text-white">Lưu link</button>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-batch" hidden onclick="if(event.target===this) closeModal('modal-batch')"
     class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
@@ -428,7 +625,6 @@
     </div>
   </div>
 
-  <!-- MODAL 4: XÁC NHẬN XÓA NHÓM -->
   <div id="modal-delete-batch" hidden onclick="if(event.target===this) closeModal('modal-delete-batch')"
     class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border-2 border-red-200">
@@ -446,7 +642,6 @@
     </div>
   </div>
 
-  <!-- MODAL 5: ĐỔI TÊN XE & CHUYỂN NHÓM CHO XE -->
   <div id="modal-rename" hidden onclick="if(event.target===this) closeModal('modal-rename')"
     class="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
@@ -470,7 +665,6 @@
     </div>
   </div>
 
-  <!-- MODAL 6: XÁC NHẬN XÓA XE CÂN -->
   <div id="modal-delete-trip" hidden onclick="if(event.target===this) closeModal('modal-delete-trip')"
     class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border border-red-200">
@@ -483,7 +677,6 @@
     </div>
   </div>
 
-  <!-- MODAL 7: HỎI XÁC NHẬN MỞ KHÓA KHI XE ĐÃ LƯU -->
   <div id="modal-unlock" hidden onclick="if(event.target===this) closeModal('modal-unlock')"
     class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border border-amber-300">
@@ -501,7 +694,6 @@
     </div>
   </div>
 
-  <!-- MODAL 8: HỎI XÁC NHẬN KHI BẤM TRỞ VỀ / THOÁT APP -->
   <div id="modal-exit-app" hidden onclick="if(event.target===this) cancelExitApp()"
     class="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 border-2 border-slate-300">
@@ -529,9 +721,14 @@
     const STORAGE_KEY = 'app_can_vit_payment_v9';
     const TARE_PRESETS = [5, 6, 7, 8];
 
+    const DEFAULT_GAS_URL = '';
+
     let state = {
       activeTripId: null,
       auto3Digits: true,
+      deviceName: '',
+      ownerPassword: '',
+      gasUrl: DEFAULT_GAS_URL,
       batches: [],
       trips: []
     };
@@ -584,24 +781,60 @@
       };
     }
 
-    function loadState() {
+    function openAppDb(cb) {
+      if (!window.indexedDB) {
+        if (typeof cb === 'function') cb(null);
+        return;
+      }
       try {
-        const raw = localStorage.getItem(STORAGE_KEY)
-          || localStorage.getItem('app_can_vit_payment_v8')
-          || localStorage.getItem('app_can_vit_payment_v7')
-          || localStorage.getItem('app_can_vit_payment_v6')
-          || localStorage.getItem('app_can_vit_clean_v5');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.batches)) {
-            state.activeTripId = parsed.activeTripId || null;
-            state.auto3Digits = typeof parsed.auto3Digits === 'boolean' ? parsed.auto3Digits : true;
-            state.batches = parsed.batches;
-            state.trips = Array.isArray(parsed.trips) ? parsed.trips : [];
+        const req = indexedDB.open('AppCanVitDB_V9', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('store')) {
+            db.createObjectStore('store');
           }
-        }
-      } catch (e) {}
+        };
+        req.onsuccess = () => cb(req.result);
+        req.onerror = () => cb(null);
+      } catch (e) {
+        if (typeof cb === 'function') cb(null);
+      }
+    }
 
+    function writeIndexedDbBackup(rawJson) {
+      openAppDb(db => {
+        if (!db) return;
+        try {
+          const tx = db.transaction('store', 'readwrite');
+          tx.objectStore('store').put(rawJson, STORAGE_KEY);
+        } catch (e) {}
+      });
+    }
+
+    function normalizeAndHydrateState(parsed) {
+      if (!parsed || !Array.isArray(parsed.batches)) return false;
+      state.activeTripId = parsed.activeTripId || null;
+      state.auto3Digits = typeof parsed.auto3Digits === 'boolean' ? parsed.auto3Digits : true;
+      const incomingName = (typeof parsed.deviceName === 'string' && parsed.deviceName.trim())
+        ? parsed.deviceName.trim()
+        : '';
+      if (state.deviceName && state.deviceName.trim()) {
+        state.deviceName = state.deviceName.trim();
+      } else if (incomingName) {
+        state.deviceName = incomingName;
+      } else {
+        state.deviceName = '';
+      }
+      if (!state.ownerPassword && typeof parsed.ownerPassword === 'string') {
+        state.ownerPassword = parsed.ownerPassword;
+      }
+      state.gasUrl = '';
+      state.batches = parsed.batches;
+      state.trips = Array.isArray(parsed.trips) ? parsed.trips : [];
+      return true;
+    }
+
+    function finalizeLoadedState() {
       const validBatchIds = new Set(state.batches.map(b => b.id));
       state.trips = state.trips.filter(t => t && validBatchIds.has(t.batchId));
       state.trips.forEach(t => {
@@ -615,14 +848,787 @@
         if (!['cash', 'bank'].includes(t.payAnchor)) t.payAnchor = 'cash';
         if (typeof t.payAmount !== 'number') t.payAmount = 0;
       });
-
-      saveState();
+      syncDeviceInputsUI();
+      saveState(false);
     }
 
-    function saveState() {
+    function ensureOwnerNamePrompt() {
+      const modal = document.getElementById('modal-welcome-name');
+      if (!modal) return;
+      modal.hidden = true;
+    }
+
+    let welcomeAuthMode = 'register';
+
+    function clearWelcomeError() {
+      const e = document.getElementById('welcome-name-error');
+      const info = document.getElementById('welcome-name-info');
+      if (e) {
+        e.hidden = true;
+        e.textContent = '';
+      }
+      if (info) {
+        info.hidden = true;
+        info.textContent = '';
+      }
+    }
+
+    function setWelcomeAuthMode(mode) {
+      welcomeAuthMode = mode === 'login' ? 'login' : 'register';
+      clearWelcomeError();
+      const btnReg = document.getElementById('btn-auth-mode-register');
+      const btnLog = document.getElementById('btn-auth-mode-login');
+      const titleEl = document.getElementById('welcome-modal-title');
+      const descEl = document.getElementById('welcome-modal-desc');
+      const submitEl = document.getElementById('btn-welcome-submit');
+
+      if (welcomeAuthMode === 'login') {
+        if (btnLog) btnLog.className = 'py-1.5 rounded-lg bg-[#103c5c] text-white';
+        if (btnReg) btnReg.className = 'py-1.5 rounded-lg bg-transparent text-slate-700';
+        if (titleEl) titleEl.textContent = 'Đã có TK';
+        if (descEl) descEl.textContent = 'Nhập đúng tên TK và mật khẩu đã đặt trước đó để lấy dữ liệu nhóm & xe về máy này.';
+        if (submitEl) submitEl.textContent = 'ĐĂNG NHẬP';
+      } else {
+        if (btnReg) btnReg.className = 'py-1.5 rounded-lg bg-[#103c5c] text-white';
+        if (btnLog) btnLog.className = 'py-1.5 rounded-lg bg-transparent text-slate-700';
+        if (titleEl) titleEl.textContent = 'Đặt tên & mật khẩu sổ cân';
+        if (descEl) descEl.textContent = 'Tạo tên mới kèm mật khẩu để khóa tên. Nếu đã có TK thì chọn "Đã có TK" để nhập tên + mật khẩu lấy dữ liệu.';
+        if (submitEl) submitEl.textContent = 'KHÓA TÊN & BẮT ĐẦU CÂN';
+      }
+    }
+
+    function lockOwnerName(rawName, rawPassword = '') {
+      const name = (rawName || '').trim();
+      const pass = String(rawPassword || '');
+      if (!name) return false;
+      if (!state.deviceName || !state.deviceName.trim()) {
+        state.deviceName = name;
+      }
+      if (pass) {
+        state.ownerPassword = pass;
+      }
+      saveState(true);
+      syncDeviceInputsUI();
+      const modal = document.getElementById('modal-welcome-name');
+      if (modal) modal.hidden = true;
+      return true;
+    }
+
+
+    const KNOWN_TABS_KEY = 'app_can_vit_known_sheet_tabs_v1';
+
+    function getKnownSheetTabs() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const raw = localStorage.getItem(KNOWN_TABS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.map(x => String(x || '').trim().toLowerCase()).filter(Boolean) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function rememberSheetTab(tabName) {
+      const clean = String(tabName || '').trim();
+      if (!clean) return;
+      try {
+        const current = getKnownSheetTabs();
+        const lower = clean.toLowerCase();
+        if (!current.includes(lower)) {
+          current.push(lower);
+          localStorage.setItem(KNOWN_TABS_KEY, JSON.stringify(current));
+        }
       } catch (e) {}
+    }
+
+    function checkTabViaJsonp(baseUrl, tabName, timeoutMs = 4500) {
+      return new Promise((resolve) => {
+        const cbName = '__appCanVitCheckTabCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        let settled = false;
+        let scriptEl = null;
+
+        const cleanup = () => {
+          if (scriptEl && scriptEl.parentNode) {
+            scriptEl.parentNode.removeChild(scriptEl);
+          }
+          try {
+            delete window[cbName];
+          } catch (e) {
+            window[cbName] = undefined;
+          }
+        };
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve({ ok: false, exists: false, tabs: [] });
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve({
+            ok: !!(data && data.ok !== false),
+            exists: !!(data && data.exists),
+            tabs: Array.isArray(data && data.tabs) ? data.tabs : []
+          });
+        };
+
+        try {
+          const sep = baseUrl.includes('?') ? '&' : '?';
+          scriptEl = document.createElement('script');
+          scriptEl.src = `${baseUrl}${sep}action=checkTab&name=${encodeURIComponent(tabName)}&callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
+          scriptEl.onerror = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve({ ok: false, exists: false, tabs: [] });
+          };
+          (document.head || document.documentElement).appendChild(scriptEl);
+        } catch (e) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve({ ok: false, exists: false, tabs: [] });
+          }
+        }
+      });
+    }
+
+    async function isTabNameTakenOnSheet(tabName) {
+      const clean = String(tabName || '').trim();
+      if (!clean) return { taken: false, checkedSheet: false };
+      const lower = clean.toLowerCase();
+      if (getKnownSheetTabs().includes(lower)) {
+        return { taken: true, checkedSheet: true };
+      }
+      if (!state.gasUrl) {
+        return { taken: false, checkedSheet: false };
+      }
+
+      try {
+        const sep = state.gasUrl.includes('?') ? '&' : '?';
+        const resp = await fetch(`${state.gasUrl}${sep}action=checkTab&name=${encodeURIComponent(clean)}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (Array.isArray(data && data.tabs)) {
+            data.tabs.forEach(t => rememberSheetTab(t));
+          }
+          if (data && typeof data.exists === 'boolean') {
+            return { taken: data.exists, checkedSheet: true };
+          }
+        }
+      } catch (e) {}
+
+      // Fallback JSONP (avoids CORS issues on Google Apps Script web apps)
+      const jp = await checkTabViaJsonp(state.gasUrl, clean);
+      if (jp.ok) {
+        jp.tabs.forEach(t => rememberSheetTab(t));
+        return { taken: jp.exists, checkedSheet: true };
+      }
+
+      return { taken: false, checkedSheet: false };
+    }
+
+    function callGasActionJsonp(baseUrl, queryParams, timeoutMs = 6000) {
+      return new Promise((resolve) => {
+        const cbName = '__appCanVitGasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        let settled = false;
+        let scriptEl = null;
+
+        const cleanup = () => {
+          if (scriptEl && scriptEl.parentNode) {
+            scriptEl.parentNode.removeChild(scriptEl);
+          }
+          try {
+            delete window[cbName];
+          } catch (e) {
+            window[cbName] = undefined;
+          }
+        };
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(null);
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(data || null);
+        };
+
+        try {
+          const sep = baseUrl.includes('?') ? '&' : '?';
+          const qs = Object.keys(queryParams || {})
+            .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(queryParams[k] ?? '')}`)
+            .join('&');
+          scriptEl = document.createElement('script');
+          scriptEl.src = `${baseUrl}${sep}${qs}&callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
+          scriptEl.onerror = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve(null);
+          };
+          (document.head || document.documentElement).appendChild(scriptEl);
+        } catch (e) {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve(null);
+          }
+        }
+      });
+    }
+
+    async function requestGasGet(queryParams) {
+      if (!state.gasUrl) return null;
+      try {
+        const sep = state.gasUrl.includes('?') ? '&' : '?';
+        const qs = Object.keys(queryParams || {})
+          .map(k => `${encodeURIComponent(k)}=${encodeURIComponent(queryParams[k] ?? '')}`)
+          .join('&');
+        const resp = await fetch(`${state.gasUrl}${sep}${qs}&_t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (resp.ok) {
+          return await resp.json();
+        }
+      } catch (e) {}
+      return await callGasActionJsonp(state.gasUrl, queryParams);
+    }
+
+    function restoreTripsFromSheetRows(records) {
+      if (!Array.isArray(records) || records.length === 0) return;
+      const batchMap = new Map();
+      const restoredTrips = [];
+
+      records.forEach((r, idx) => {
+        if (!r || typeof r !== 'object') return;
+        const batchIdRaw = String(r.batchId || '').trim();
+        const batchName = String(r.batchName || r.batch || 'Đợt cân đã lưu').trim() || 'Đợt cân đã lưu';
+        const batchKey = batchIdRaw || batchName;
+        let batchObj = batchMap.get(batchKey);
+        if (!batchObj) {
+          batchObj = {
+            id: batchIdRaw || ('batch_data_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
+            name: batchName,
+            createdAt: r.updatedAt || new Date().toISOString(),
+            collapsed: false
+          };
+          batchMap.set(batchKey, batchObj);
+        }
+
+        const totalNetKg = Math.max(0, Number(r.netKg) || 0);
+        const totalBirds = Math.max(0, parseInt(r.totalBirds, 10) || 0);
+        const yCages = Math.max(0, parseInt(r.yCages, 10) || 0);
+        const yBirds = Math.max(0, parseInt(r.yBirds, 10) || 0);
+        const yNetKg = Math.max(0, Number(r.yNetKg) || 0);
+        const dCages = Math.max(0, parseInt(r.dCages, 10) || 0);
+        const dBirds = Math.max(0, parseInt(r.dBirds, 10) || 0);
+        const dNetKg = Math.max(0, Number(r.dNetKg) || 0);
+        const priceY = Math.max(0, Number(r.priceY) || 0);
+        const priceD = Math.max(0, Number(r.priceD) || 0);
+        const payMode = ['cash', 'bank', 'split'].includes(r.payMode) ? r.payMode : 'cash';
+        const cashAmount = Math.max(0, Number(r.cashAmount) || 0);
+        const bankAmount = Math.max(0, Number(r.bankAmount) || 0);
+
+        let tares = parseDetailField(r.tares || r.taresJson || r.tares_json || r.tareDetails, 'tare');
+        let duckY = parseDetailField(r.duckY || r.duckYJson || r.duckY_json || r.duck_y || r.duckYDetails, 'duck');
+        let duckD = parseDetailField(r.duckD || r.duckDJson || r.duckD_json || r.duck_d || r.duckDDetails, 'duck');
+
+        const tareKg = Math.max(0, Number(r.tareKg) || 0);
+        const tareCages = Math.max(0, parseInt(r.tareTotalCages || r.totalTareCages, 10) || 0);
+
+        if (tares.length === 0 && (tareKg > 0 || tareCages > 0)) {
+          tares.push({
+            weight: tareKg,
+            cages: tareCages > 0 ? tareCages : 1
+          });
+        }
+
+        const expandDuckFromTotal = (grossKg, cagesCount, birdsCount, fallbackBirds) => {
+          const totalC = Math.max(0, parseInt(cagesCount, 10) || 0);
+          const totalB = Math.max(0, parseInt(birdsCount, 10) || 0) || Math.max(0, parseInt(fallbackBirds, 10) || 0);
+          const totalW = Math.max(0, Math.round((Number(grossKg) || 0) * 10) / 10);
+          if (totalW <= 0 && totalC <= 0 && totalB <= 0) return [];
+
+          const effCages = totalC > 0 ? totalC : 1;
+          const step = effCages > duckCagesPerBatch ? Math.max(1, duckCagesPerBatch) : 1;
+          const numBatches = Math.ceil(effCages / step);
+          if (numBatches <= 1) {
+            return [{
+              weight: totalW,
+              cages: effCages,
+              birds: totalB
+            }];
+          }
+
+          let remC = effCages;
+          let remB = totalB;
+          const meta = [];
+          for (let i = 0; i < numBatches; i++) {
+            const c = remC >= step ? step : remC;
+            remC -= c;
+            let b = 0;
+            if (i === numBatches - 1) {
+              b = remB;
+            } else {
+              const estB = Math.min(remB, c * duckBirdsPerCage);
+              b = estB;
+              remB -= b;
+            }
+            meta.push({ cages: c, birds: b });
+          }
+
+          const totalTenths = Math.round(totalW * 10);
+          let allocatedTenths = 0;
+          return meta.map((m, i) => {
+            let wTenths = 0;
+            if (i === numBatches - 1) {
+              wTenths = Math.max(0, totalTenths - allocatedTenths);
+            } else {
+              wTenths = Math.round(totalTenths * (m.cages / effCages));
+              allocatedTenths += wTenths;
+            }
+            return {
+              weight: wTenths / 10,
+              cages: m.cages,
+              birds: m.birds
+            };
+          });
+        };
+
+        if (duckY.length === 0) {
+          const grossY = Math.max(0, Number(r.yGrossKg) || 0)
+            || (yNetKg > 0 ? Math.round((yNetKg + (dNetKg === 0 ? tareKg : 0)) * 10) / 10 : 0)
+            || (dNetKg === 0 ? totalNetKg : 0);
+          duckY = expandDuckFromTotal(grossY, yCages, yBirds, dNetKg === 0 ? totalBirds : 0);
+        }
+
+        if (duckD.length === 0) {
+          const grossD = Math.max(0, Number(r.dGrossKg) || 0) || dNetKg;
+          duckD = expandDuckFromTotal(grossD, dCages, dBirds, 0);
+        }
+
+        const payAnchor = ['cash', 'bank'].includes(r.payAnchor)
+          ? r.payAnchor
+          : (payMode === 'bank' ? 'bank' : 'cash');
+        const payAmount = (typeof r.payAmount === 'number' && !isNaN(r.payAmount))
+          ? Math.max(0, r.payAmount)
+          : (payMode === 'bank' ? bankAmount : cashAmount);
+
+        restoredTrips.push({
+          id: String(r.tripId || ('trip_data_' + idx + '_' + Math.random().toString(36).slice(2, 6))),
+          batchId: batchObj.id,
+          name: String(r.tripName || `Xe Vịt #${idx + 1}`).trim() || `Xe Vịt #${idx + 1}`,
+          createdAt: r.updatedAt || new Date().toISOString(),
+          isSaved: String(r.status || '').includes('Đã lưu') || !!r.isSaved,
+          tares,
+          tareEstEnabled: !!r.tareEstEnabled,
+          tareTotalCages: tareCages,
+          duckY,
+          duckD,
+          priceY,
+          priceD,
+          priceDManual: typeof r.priceDManual === 'boolean' ? r.priceDManual : (priceD > 0),
+          payMode,
+          payAnchor,
+          payAmount
+        });
+      });
+
+      state.batches = Array.from(batchMap.values());
+      state.trips = restoredTrips;
+      state.activeTripId = restoredTrips.length > 0 ? restoredTrips[0].id : null;
+    }
+
+    let checkingWelcomeName = false;
+
+    async function confirmWelcomeName() {
+      if (state.deviceName && state.deviceName.trim()) {
+        document.getElementById('modal-welcome-name').hidden = true;
+        return;
+      }
+      if (checkingWelcomeName) return;
+
+      const inp = document.getElementById('input-welcome-name');
+      const passInp = document.getElementById('input-welcome-password');
+      const errEl = document.getElementById('welcome-name-error');
+      const infoEl = document.getElementById('welcome-name-info');
+
+      const showErr = (msg) => {
+        if (infoEl) infoEl.hidden = true;
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.hidden = false;
+        }
+        showToast(msg);
+      };
+
+      const showInfo = (msg) => {
+        if (errEl) errEl.hidden = true;
+        if (infoEl) {
+          infoEl.textContent = msg;
+          infoEl.hidden = false;
+        }
+      };
+
+      const name = (inp ? inp.value : '').trim();
+      const password = (passInp ? passInp.value : '').trim();
+
+      if (!name) {
+        showErr('Vui lòng nhập tên của bạn');
+        if (inp) inp.focus();
+        return;
+      }
+
+      if (!password || password.length < 2) {
+        showErr('Vui lòng nhập mật khẩu / mã PIN (ít nhất 2 ký tự)');
+        if (passInp) passInp.focus();
+        return;
+      }
+
+      checkingWelcomeName = true;
+      try {
+        // Chế độ chạy offline hoàn toàn trên máy (không gọi mạng / không đồng bộ Sheet)
+        lockOwnerName(name, password);
+        saveState(false);
+        renderHomeScreen();
+        showToast(`Đã lưu sổ "${name}" trên máy (chế độ offline)`);
+        return;
+      } finally {
+        checkingWelcomeName = false;
+      }
+    }
+    function loadState() {
+      let loadedFromLocal = false;
+      try {
+        const preLocked = (localStorage.getItem(LOCKED_NAME_KEY) || '').trim();
+        if (preLocked) state.deviceName = preLocked;
+      } catch (e) {}
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+          || localStorage.getItem('app_can_vit_payment_v8')
+          || localStorage.getItem('app_can_vit_payment_v7')
+          || localStorage.getItem('app_can_vit_payment_v6')
+          || localStorage.getItem('app_can_vit_clean_v5');
+        if (raw) {
+          loadedFromLocal = normalizeAndHydrateState(JSON.parse(raw));
+        }
+      } catch (e) {}
+
+      finalizeLoadedState();
+
+      if (!loadedFromLocal) {
+        openAppDb(db => {
+          if (!db) {
+            ensureOwnerNamePrompt();
+            return;
+          }
+          try {
+            const tx = db.transaction('store', 'readonly');
+            const req = tx.objectStore('store').get(STORAGE_KEY);
+            req.onsuccess = () => {
+              if (req.result) {
+                try {
+                  if (normalizeAndHydrateState(JSON.parse(req.result))) {
+                    finalizeLoadedState();
+                    if (document.getElementById('view-home') && !document.getElementById('view-home').hidden) {
+                      renderHomeScreen();
+                    }
+                    if (document.getElementById('view-weigh') && !document.getElementById('view-weigh').hidden) {
+                      renderWeighScreen();
+                    }
+                  }
+                } catch (e) {}
+              }
+              ensureOwnerNamePrompt();
+            };
+            req.onerror = () => ensureOwnerNamePrompt();
+          } catch (e) {
+            ensureOwnerNamePrompt();
+          }
+        });
+      } else {
+        ensureOwnerNamePrompt();
+      }
+    }
+
+    const LOCKED_NAME_KEY = 'app_can_vit_locked_owner_name_v1';
+
+    function saveState(shouldSyncSheet = true) {
+      try {
+        if (state.deviceName && state.deviceName.trim()) {
+          state.deviceName = state.deviceName.trim();
+          localStorage.setItem(LOCKED_NAME_KEY, state.deviceName);
+        } else {
+          const savedName = (localStorage.getItem(LOCKED_NAME_KEY) || '').trim();
+          if (savedName) state.deviceName = savedName;
+        }
+        const raw = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, raw);
+        writeIndexedDbBackup(raw);
+      } catch (e) {}
+      if (shouldSyncSheet) {
+        scheduleSheetSync();
+      }
+    }
+
+    let isPullingSheet = false;
+    async function pullLatestFromSheet(silent = true) {
+      return;
+      const name = (state.deviceName || '').trim();
+      if (!name || !state.gasUrl) return;
+      isPullingSheet = true;
+      try {
+        const res = await requestGasGet({
+          action: state.ownerPassword ? 'loginOwner' : 'getTrips',
+          name: name,
+          password: state.ownerPassword || ''
+        });
+        if (res && res.ok !== false && res.authenticated !== false && Array.isArray(res.trips) && res.trips.length > 0) {
+          const prevActiveId = state.activeTripId;
+          const prevTab = activeTab;
+          const prevLocalCount = state.trips.reduce((acc, t) => acc + (t.duckY?.length || 0) + (t.duckD?.length || 0) + (t.tares?.length || 0), 0);
+          const sheetCount = res.trips.reduce((acc, r) => {
+            const yLen = parseDetailField(r.duckY || r.duckYJson || r.duckY_json || r.duck_y || r.duckYDetails, 'duck').length;
+            const dLen = parseDetailField(r.duckD || r.duckDJson || r.duckD_json || r.duck_d || r.duckDDetails, 'duck').length;
+            const tLen = parseDetailField(r.tares || r.taresJson || r.tares_json || r.tareDetails, 'tare').length;
+            return acc + yLen + dLen + tLen;
+          }, 0);
+
+          // Chỉ ghi đè khi máy chưa có dữ liệu hoặc dữ liệu trên Sheet đầy đủ/mới hơn
+          if (prevLocalCount === 0 || sheetCount >= prevLocalCount) {
+            restoreTripsFromSheetRows(res.trips);
+            if (prevActiveId && state.trips.some(t => t.id === prevActiveId)) {
+              state.activeTripId = prevActiveId;
+            }
+            activeTab = prevTab;
+            saveState(false);
+            if (!document.getElementById('view-home')?.hidden) {
+              renderHomeScreen();
+            }
+            if (!document.getElementById('view-weigh')?.hidden) {
+              renderWeighScreen();
+            }
+            if (!silent) {
+              showToast(`Đã đồng bộ ${res.trips.length} xe từ Sheet`);
+            }
+          }
+        }
+      } catch (e) {}
+      finally {
+        isPullingSheet = false;
+      }
+    }
+
+    function syncDeviceInputsUI() {
+      const ownerBadge = document.getElementById('ui-owner-name-badge');
+      const statusEl = document.getElementById('sheet-sync-status');
+      const name = (state.deviceName || '').trim();
+
+      if (ownerBadge) {
+        ownerBadge.textContent = name || 'Chưa đặt tên';
+      }
+      if (statusEl) {
+        if (!state.gasUrl) {
+          statusEl.textContent = 'Chế độ Offline (lưu trên máy)';
+          statusEl.className = 'text-[10px] font-extrabold text-slate-500 truncate';
+        } else {
+          statusEl.textContent = `• Tab: ${name || 'Mac_Dinh'}`;
+          statusEl.className = 'text-[10px] font-extrabold text-emerald-700 truncate';
+        }
+      }
+    }
+
+    function openSheetConfigModal() {
+      const m = document.getElementById('modal-sheet-config');
+      if (m) m.hidden = true;
+    }
+
+    function saveSheetConfigModal() {
+      const urlInp = document.getElementById('input-gas-url');
+      state.gasUrl = (urlInp ? urlInp.value : '').trim();
+      saveState(true);
+      syncDeviceInputsUI();
+      closeModal('modal-sheet-config');
+      if (state.gasUrl) {
+        syncNowToSheet(true);
+      } else {
+        showToast('Đã xóa link đồng bộ');
+      }
+    }
+
+    let sheetSyncTimer = null;
+    function scheduleSheetSync() {
+      return;
+      if (!state.gasUrl) return;
+      clearTimeout(sheetSyncTimer);
+      sheetSyncTimer = setTimeout(() => {
+        syncNowToSheet(false);
+      }, 600);
+    }
+
+    function sanitizeWeighEntries(arr, kind) {
+      if (!Array.isArray(arr)) return [];
+      return arr.map(item => {
+        if (!item || typeof item !== 'object') return null;
+        const w = Math.max(0, Math.round((Number(item.weight) || 0) * 10) / 10);
+        const c = Math.max(0, parseInt(item.cages, 10) || 0);
+        if (kind === 'tare') {
+          return { weight: w, cages: c };
+        }
+        const b = Math.max(0, parseInt(item.birds, 10) || 0);
+        return { weight: w, cages: c, birds: b };
+      }).filter(Boolean);
+    }
+
+    function parseDetailField(val, kind) {
+      if (!val) return [];
+      if (Array.isArray(val)) return sanitizeWeighEntries(val, kind);
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        if (!trimmed) return [];
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) return sanitizeWeighEntries(parsed, kind);
+        } catch (e) {}
+
+        // Hỗ trợ chuỗi liệt kê nhiều mã cân nếu Sheet lưu dạng text (VD: "56.8(2L/8c), 56.6(2L/8c)" hoặc xuống dòng)
+        const tokens = trimmed.split(/[
+;|]+|,(?=\s*\d)/).map(s => s.trim()).filter(Boolean);
+        if (tokens.length > 0) {
+          const items = [];
+          tokens.forEach(tok => {
+            const mDuck = tok.match(/(\d+(?:[.,]\d+)?)\s*(?:kg)?\s*(?:\(\s*(\d+)\s*[lL]\s*\/\s*(\d+)\s*[cC]\s*\)|\[\s*(\d+)\s*,\s*(\d+)\s*\])?/i);
+            const mTare = tok.match(/(\d+(?:[.,]\d+)?)\s*(?:kg)?\s*(?:\(\s*(\d+)\s*[lL]\s*\)|\[\s*(\d+)\s*\])?/i);
+            if (kind === 'tare' && mTare) {
+              const w = parseFloat(mTare[1].replace(',', '.'));
+              const c = parseInt(mTare[2] || mTare[3] || tarePerBatch, 10) || tarePerBatch;
+              if (!isNaN(w) && w >= 0) items.push({ weight: w, cages: c });
+            } else if (kind !== 'tare' && mDuck) {
+              const w = parseFloat(mDuck[1].replace(',', '.'));
+              const c = parseInt(mDuck[2] || mDuck[4] || duckCagesPerBatch, 10) || duckCagesPerBatch;
+              const b = parseInt(mDuck[3] || mDuck[5] || (c * duckBirdsPerCage), 10) || (c * duckBirdsPerCage);
+              if (!isNaN(w) && w >= 0) items.push({ weight: w, cages: c, birds: b });
+            }
+          });
+          if (items.length > 0) return sanitizeWeighEntries(items, kind);
+        }
+      }
+      return [];
+    }
+
+    function buildSheetPayload() {
+      const deviceName = (state.deviceName || 'Mac_Dinh').trim();
+      const rows = state.trips.map(t => {
+        const b = getBatchById(t.batchId);
+        const st = calculateStats(t);
+        const taresDetail = sanitizeWeighEntries(t.tares, 'tare');
+        const duckYDetail = sanitizeWeighEntries(t.duckY, 'duck');
+        const duckDDetail = sanitizeWeighEntries(t.duckD, 'duck');
+        return {
+          deviceName,
+          batchId: t.batchId,
+          batchName: b ? b.name : 'Nhóm cân',
+          tripId: t.id,
+          tripName: t.name,
+          isSaved: !!t.isSaved,
+          totalDuckCages: st.totalDuckCages,
+          totalTareCages: st.deductedTareCages,
+          grossKg: st.totalDuckGrossKg,
+          tareKg: st.deductedTareKg,
+          netKg: st.totalNetKg,
+          totalBirds: st.totalDuckBirds,
+          avgKgPerBird: Number(st.avgTotal.toFixed(2)),
+          yCages: st.y.cages,
+          yBirds: st.y.birds,
+          yNetKg: st.yNetKg,
+          priceY: st.priceY,
+          moneyY: st.moneyY,
+          dCages: st.d.cages,
+          dBirds: st.d.birds,
+          dNetKg: st.dNetKg,
+          priceD: st.priceD,
+          moneyD: st.moneyD,
+          totalMoney: st.totalMoney,
+          payMode: t.payMode || 'cash',
+          payAnchor: t.payAnchor || 'cash',
+          payAmount: Number(t.payAmount) || 0,
+          cashAmount: st.cashAmount,
+          bankAmount: st.bankAmount,
+          tareEstEnabled: !!t.tareEstEnabled,
+          tareTotalCages: Math.max(0, parseInt(t.tareTotalCages, 10) || 0),
+          priceDManual: !!t.priceDManual,
+          tares: taresDetail,
+          duckY: duckYDetail,
+          duckD: duckDDetail,
+          taresJson: JSON.stringify(taresDetail),
+          duckYJson: JSON.stringify(duckYDetail),
+          duckDJson: JSON.stringify(duckDDetail),
+          updatedAt: new Date().toISOString()
+        };
+      });
+
+      return {
+        deviceName,
+        ownerPassword: state.ownerPassword || '',
+        syncedAt: new Date().toISOString(),
+        trips: rows
+      };
+    }
+
+    function syncNowToSheet(showFeedback) {
+      return;
+      if (!state.gasUrl) {
+        syncDeviceInputsUI();
+        return;
+      }
+
+      const payload = buildSheetPayload();
+      if (statusEl) {
+        statusEl.textContent = '• Đang lưu...';
+        statusEl.className = 'text-[10px] font-extrabold text-amber-700 truncate';
+      }
+
+      fetch(state.gasUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).then(() => {
+        rememberSheetTab(payload.deviceName);
+        if (statusEl) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          statusEl.textContent = `• Đã lưu (${hh}:${mm})`;
+          statusEl.className = 'text-[10px] font-extrabold text-emerald-700 truncate';
+        }
+        if (showFeedback) showToast(`Đã lưu vào tab "${payload.deviceName}"`);
+      }).catch(() => {
+        if (statusEl) {
+          statusEl.textContent = '• Lỗi gửi (đã lưu máy)';
+          statusEl.className = 'text-[10px] font-extrabold text-red-600 truncate';
+        }
+        if (showFeedback) showToast('Chưa gửi được dữ liệu, đã lưu trên máy');
+      });
     }
 
     function getTrip() {
@@ -640,7 +1646,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.hidden = true;
-      }, 1500);
+      }, 3000);
     }
 
     function formatMoney(n) {
@@ -650,19 +1656,15 @@
     function syncAppViewportHeight() {
       const bodyEl = document.getElementById('app-body');
       if (!bodyEl) return;
+      let h = window.innerHeight;
       if (window.visualViewport) {
         const vv = window.visualViewport;
-        const h = Math.round(vv.height);
-        const topOffset = Math.max(0, Math.round(vv.offsetTop || 0));
-        bodyEl.style.height = h + 'px';
-        bodyEl.style.maxHeight = h + 'px';
-        bodyEl.style.transform = topOffset > 0 ? `translateY(${topOffset}px)` : 'translateY(0px)';
-      } else {
-        const h = window.innerHeight;
-        bodyEl.style.height = h + 'px';
-        bodyEl.style.maxHeight = h + 'px';
-        bodyEl.style.transform = 'translateY(0px)';
+        const vvBottom = Math.round((vv.height || 0) + (vv.offsetTop || 0));
+        h = vvBottom > 0 ? Math.min(window.innerHeight, vvBottom) : Math.round(vv.height || window.innerHeight);
       }
+      bodyEl.style.height = h + 'px';
+      bodyEl.style.maxHeight = h + 'px';
+      bodyEl.style.transform = 'none';
     }
 
     function scrollGridToLatest() {
@@ -746,6 +1748,8 @@
       document.getElementById('view-home').hidden = true;
       document.getElementById('view-weigh').hidden = false;
       renderWeighScreen();
+      const pad = document.getElementById('custom-numpad');
+      if (pad) pad.hidden = !webNumpadVisible;
     }
 
     function openModal(id) {
@@ -778,6 +1782,7 @@
       document.getElementById('home-total-trips').textContent = state.trips.length;
       document.getElementById('home-total-summary').textContent =
         grandMoney > 0 ? `${grandKg.toFixed(1)} kg • ${formatMoney(grandMoney)} đ` : `${grandKg.toFixed(1)} kg`;
+      syncDeviceInputsUI();
 
       if (state.batches.length === 0) {
         container.innerHTML = `
@@ -1040,18 +2045,6 @@
       showToast('Đã xóa xe');
     }
 
-    function requireUnlocked(callback) {
-      const trip = getTrip();
-      if (!trip) return false;
-      if (trip.isSaved) {
-        pendingAfterUnlock = typeof callback === 'function' ? callback : null;
-        openModal('modal-unlock');
-        return false;
-      }
-      if (typeof callback === 'function') callback();
-      return true;
-    }
-
     function guardFocus(inputEl) {
       const trip = getTrip();
       if (trip && trip.isSaved) {
@@ -1241,7 +2234,7 @@
       renderWeighScreen();
       const trip = getTrip();
       if (trip && !trip.isSaved) {
-        document.getElementById('main-weight-input').focus();
+        openWebNumpad();
       }
     }
 
@@ -1350,6 +2343,55 @@
       }
     }
 
+    let webNumpadVisible = true;
+
+    function openWebNumpad() {
+      const trip = getTrip();
+      if (trip && trip.isSaved) {
+        trip.isSaved = false;
+        saveState();
+        renderWeighScreen();
+        showToast('Đã tự mở khóa để nhập tiếp');
+      }
+      webNumpadVisible = true;
+      const pad = document.getElementById('custom-numpad');
+      if (pad) pad.hidden = false;
+      syncAppViewportHeight();
+      scrollGridToLatest();
+    }
+
+    function toggleWebNumpad() {
+      webNumpadVisible = !webNumpadVisible;
+      const pad = document.getElementById('custom-numpad');
+      if (pad) pad.hidden = !webNumpadVisible;
+      syncAppViewportHeight();
+      scrollGridToLatest();
+    }
+
+    function numpadPressDigit(d) {
+      openWebNumpad();
+      const inp = document.getElementById('main-weight-input');
+      if (!inp) return;
+      if (inp.value.length >= 8) return;
+      inp.value = (inp.value || '') + d;
+      handleMainWeightInput(inp);
+    }
+
+    function numpadBackspace() {
+      openWebNumpad();
+      const inp = document.getElementById('main-weight-input');
+      if (!inp) return;
+      inp.value = (inp.value || '').slice(0, -1);
+      handleMainWeightInput(inp);
+    }
+
+    function numpadClear() {
+      const inp = document.getElementById('main-weight-input');
+      if (!inp) return;
+      inp.value = '';
+      handleMainWeightInput(inp);
+    }
+
     function handleMainWeightInput(inputEl) {
       const trip = getTrip();
       if (trip && trip.isSaved) {
@@ -1358,26 +2400,26 @@
         renderWeighScreen();
       }
 
-      let val = inputEl.value.replace(/,/g, '.').replace(/[^0-9.]/g, '');
-      const parts = val.split('.');
-      if (parts.length > 2) {
-        val = parts[0] + '.' + parts.slice(1).join('');
-      }
+      const val = (inputEl.value || '').replace(/\D/g, '').slice(0, 3);
       inputEl.value = val;
 
       const inputLbl = document.getElementById('ui-input-label');
       if (inputLbl) {
-        if (state.auto3Digits && !val.includes('.') && /^\d{1,2}$/.test(val)) {
+        if (/^\d{1,2}$/.test(val)) {
           const base = parseInt(val, 10);
-          const minKg = (base * 10 / 10).toFixed(1);
-          const maxKg = ((base * 10 + 9) / 10).toFixed(1);
-          inputLbl.textContent = `Đang gõ "${val}" → thêm 1 số tự lưu ${minKg}–${maxKg} kg`;
+          if (val.length === 1) {
+            inputLbl.textContent = `Đang gõ "${val}" → gõ thêm 2 số nữa (VD: ${val}45 → ${val}4.5 kg)`;
+          } else {
+            const minKg = (base * 10 / 10).toFixed(1);
+            const maxKg = ((base * 10 + 9) / 10).toFixed(1);
+            inputLbl.textContent = `Đang gõ "${val}" → thêm 1 số tự lưu ${minKg}–${maxKg} kg`;
+          }
         } else {
-          inputLbl.textContent = trip && trip.isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân';
+          inputLbl.textContent = trip && trip.isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân (3 số = kg,1 số lẻ)';
         }
       }
 
-      if (state.auto3Digits && !val.includes('.') && /^\d{3}$/.test(val)) {
+      if (/^\d{3}$/.test(val)) {
         const num = parseInt(val, 10);
         if (num > 0) {
           const weight = Math.round((num / 10) * 10) / 10;
@@ -1395,14 +2437,14 @@
         renderWeighScreen();
       }
       const inp = document.getElementById('main-weight-input');
-      const raw = inp.value.replace(/,/g, '.').trim();
+      const raw = (inp.value || '').replace(/\D/g, '').trim();
       if (!raw) {
-        inp.focus();
+        openWebNumpad();
         return;
       }
 
       let weight = 0;
-      if (state.auto3Digits && !raw.includes('.') && /^\d{3}$/.test(raw)) {
+      if (/^\d{3}$/.test(raw)) {
         weight = Math.round((parseInt(raw, 10) / 10) * 10) / 10;
       } else {
         const parsed = parseFloat(raw);
@@ -1413,13 +2455,14 @@
 
       if (weight <= 0 || weight > 9999.9) {
         showToast('Số cân không hợp lệ');
-        inp.select();
+        inp.value = '';
+        openWebNumpad();
         return;
       }
 
       appendWeightEntry(weight);
       inp.value = '';
-      inp.focus();
+      openWebNumpad();
     }
 
     function appendWeightEntry(weight) {
@@ -1469,10 +2512,10 @@
 
       const btnSave = document.getElementById('btn-save-header');
       if (isSaved) {
-        btnSave.className = 'px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black';
+        btnSave.className = 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black';
         btnSave.textContent = 'ĐÃ LƯU 🔒';
       } else {
-        btnSave.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-black';
+        btnSave.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black';
         btnSave.textContent = 'LƯU';
       }
 
@@ -1482,8 +2525,8 @@
       inputLbl.className = 'text-[9px] font-extrabold text-[#103c5c] leading-none truncate';
       inputLbl.textContent = isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân';
 
-      const activeCls = 'py-1.5 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1';
-      const inactiveCls = 'py-1.5 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1';
+      const activeCls = 'py-1 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1';
+      const inactiveCls = 'py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1';
       document.getElementById('tab-tare').className = activeTab === 'tare' ? activeCls : inactiveCls;
       document.getElementById('tab-duck_y').className = activeTab === 'duck_y' ? activeCls : inactiveCls;
       document.getElementById('tab-duck_d').className = activeTab === 'duck_d' ? activeCls : inactiveCls;
@@ -1497,11 +2540,11 @@
       const btnEst = document.getElementById('btn-tare-est');
       const wrapTotal = document.getElementById('wrap-tare-total');
       if (trip.tareEstEnabled) {
-        btnEst.className = 'px-1.5 py-1 rounded font-extrabold border text-[10px] shrink-0 bg-emerald-700 text-white border-emerald-700';
+        btnEst.className = 'px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-emerald-700 text-white border-emerald-700';
         btnEst.textContent = 'Ước tính: BẬT';
         wrapTotal.classList.remove('opacity-50');
       } else {
-        btnEst.className = 'px-1.5 py-1 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300';
+        btnEst.className = 'px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300';
         btnEst.textContent = 'Ước tính: TẮT';
         wrapTotal.classList.add('opacity-50');
       }
@@ -1540,8 +2583,8 @@
         customInp.value = duckBirdsPerCage;
         const isCustom = duckBirdsPerCage !== 4 && duckBirdsPerCage !== 5;
         customInp.className = isCustom
-          ? 'w-7 h-6 text-center rounded border-2 border-[#103c5c] bg-blue-50 font-black text-xs text-[#103c5c]'
-          : 'w-7 h-6 text-center rounded border-2 border-slate-300 bg-white font-black text-xs text-slate-900';
+          ? 'w-7 h-5 text-center rounded border-2 border-[#103c5c] bg-blue-50 font-black text-xs text-[#103c5c]'
+          : 'w-7 h-5 text-center rounded border-2 border-slate-300 bg-white font-black text-xs text-slate-900';
       }
     }
 
@@ -1578,47 +2621,71 @@
       const netVal = document.getElementById('stat-net-val');
       const netLbl = document.getElementById('stat-net-lbl');
 
+      const valCls = 'text-[13px] sm:text-[15px] font-black tabular-nums leading-tight tracking-tight';
+      const lblCls = 'text-[9.5px] font-extrabold leading-tight mt-0.5';
+
       if (activeTab === 'tare') {
+        document.getElementById('stat-1-val').className = `${valCls} text-[#0c3b6a]`;
         document.getElementById('stat-1-val').textContent = `${st.totalTareCages}l • ${st.displayTareCodeCount}m`;
+        document.getElementById('stat-1-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
+        document.getElementById('stat-2-val').className = `${valCls} text-[#d84315]`;
         document.getElementById('stat-2-val').textContent = st.sampleCount;
+        document.getElementById('stat-2-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-2-lbl').textContent = trip.tareEstEnabled ? 'Mã mẫu' : 'Mã cân';
+        document.getElementById('stat-3-val').className = `${valCls} text-emerald-700`;
         document.getElementById('stat-3-val').textContent = st.avgKgPerCage.toFixed(2);
-        document.getElementById('stat-3-lbl').textContent = 'TB kg/lồng';
-        netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
-        netVal.className = 'text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        document.getElementById('stat-3-lbl').className = `${lblCls} text-slate-600`;
+        netBox.className = 'bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400';
+        netVal.className = `${valCls} text-emerald-800`;
         netVal.textContent = st.totalNetKg.toFixed(1);
-        netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
+        netLbl.className = 'text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5';
         netLbl.textContent = 'kg vịt (đã trừ lồng)';
+        document.getElementById('stat-4-val').className = `${valCls} text-[#103c5c]`;
         document.getElementById('stat-4-val').textContent = st.totalTareKg.toFixed(1);
+        document.getElementById('stat-4-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-4-lbl').textContent = 'Tổng cân lồng';
       } else if (activeTab === 'duck_y') {
+        document.getElementById('stat-1-val').className = `${valCls} text-[#0c3b6a]`;
         document.getElementById('stat-1-val').textContent = `${st.y.cages}l • ${st.y.count}m`;
+        document.getElementById('stat-1-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
+        document.getElementById('stat-2-val').className = `${valCls} text-[#d84315]`;
         document.getElementById('stat-2-val').textContent = st.y.birds;
+        document.getElementById('stat-2-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-2-lbl').textContent = 'Tổng con';
+        document.getElementById('stat-3-val').className = `${valCls} text-emerald-700`;
         document.getElementById('stat-3-val').textContent = st.avgY.toFixed(2);
-        document.getElementById('stat-3-lbl').textContent = 'TB kg/con';
-        netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
-        netVal.className = 'text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        document.getElementById('stat-3-lbl').className = `${lblCls} text-slate-600`;
+        netBox.className = 'bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400';
+        netVal.className = `${valCls} text-emerald-800`;
         netVal.textContent = st.yNetKg.toFixed(1);
-        netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
+        netLbl.className = 'text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5';
         netLbl.textContent = 'kg vịt (đã trừ lồng)';
+        document.getElementById('stat-4-val').className = `${valCls} text-[#103c5c]`;
         document.getElementById('stat-4-val').textContent = st.y.kg.toFixed(1);
+        document.getElementById('stat-4-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-4-lbl').textContent = 'Tổng cân';
       } else {
+        document.getElementById('stat-1-val').className = `${valCls} text-[#0c3b6a]`;
         document.getElementById('stat-1-val').textContent = `${st.d.cages}l • ${st.d.count}m`;
+        document.getElementById('stat-1-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
+        document.getElementById('stat-2-val').className = `${valCls} text-[#d84315]`;
         document.getElementById('stat-2-val').textContent = st.d.birds;
+        document.getElementById('stat-2-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-2-lbl').textContent = 'Tổng con';
+        document.getElementById('stat-3-val').className = `${valCls} text-emerald-700`;
         document.getElementById('stat-3-val').textContent = st.avgD.toFixed(2);
-        document.getElementById('stat-3-lbl').textContent = 'TB kg/con';
-        netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
-        netVal.className = 'text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        document.getElementById('stat-3-lbl').className = `${lblCls} text-slate-600`;
+        netBox.className = 'bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400';
+        netVal.className = `${valCls} text-emerald-800`;
         netVal.textContent = st.dNetKg.toFixed(1);
-        netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
+        netLbl.className = 'text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5';
         netLbl.textContent = 'kg vịt (đã trừ lồng)';
+        document.getElementById('stat-4-val').className = `${valCls} text-[#103c5c]`;
         document.getElementById('stat-4-val').textContent = st.d.kg.toFixed(1);
+        document.getElementById('stat-4-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-4-lbl').textContent = 'Tổng cân';
       }
     }
@@ -1662,19 +2729,19 @@
 
             if (w === 0) {
               const zeroCls = isLatest ? 'bg-amber-100 rounded ring-1 ring-amber-400 text-amber-900' : 'text-amber-700/70';
-              cellsHtml += `<div ${latestAttr} class="text-right pr-1 py-[1px] font-bold text-[13px] leading-tight tabular-nums ${zeroCls}">0.0</div>`;
+              cellsHtml += `<div ${latestAttr} class="weigh-row weigh-row-val text-right pr-1 font-bold tabular-nums ${zeroCls}">0.0</div>`;
             } else {
               const tag = isDuck ? `${c}L/${b}c` : `${c}l`;
-              const rowCls = isLatest ? 'bg-amber-100 rounded px-1 -mx-0.5 ring-1 ring-amber-400' : 'px-1';
+              const rowCls = isLatest ? 'bg-amber-100 rounded px-0.5 ring-1 ring-amber-400' : 'px-0.5';
               cellsHtml += `
-                <div ${latestAttr} class="flex items-baseline justify-between ${rowCls} py-[1px] leading-tight tabular-nums">
-                  <span class="text-[8px] font-bold ${isLatest ? 'text-amber-800' : 'text-slate-400'}">${tag}</span>
-                  <span class="font-extrabold text-[13px] ${isLatest ? 'text-red-700' : 'text-slate-900'}">${w.toFixed(1)}</span>
+                <div ${latestAttr} class="weigh-row flex items-baseline justify-between ${rowCls} tabular-nums">
+                  <span class="weigh-row-tag font-bold ${isLatest ? 'text-amber-800' : 'text-slate-400'}">${tag}</span>
+                  <span class="weigh-row-val font-extrabold ${isLatest ? 'text-red-700' : 'text-slate-900'}">${w.toFixed(1)}</span>
                 </div>
               `;
             }
           } else {
-            cellsHtml += `<div class="h-[18px]"></div>`;
+            cellsHtml += `<div class="weigh-empty"></div>`;
           }
         }
 
@@ -1683,16 +2750,16 @@
         const cardBorder = hasLatestInCard ? 'border-amber-500 ring-1 ring-amber-400' : 'border-slate-300';
 
         html += `
-          <div ${clickHandler} class="bg-white rounded-md border ${cardBorder} pt-3.5 pb-1 px-0.5 relative flex flex-col justify-between ${hasData ? 'cursor-pointer' : ''}">
-            <span class="absolute top-0 left-0 bg-[#103c5c] text-white text-[9px] font-extrabold px-1 py-[1px] rounded-tl-md rounded-br-md leading-none tabular-nums">
+          <div ${clickHandler} class="weigh-card bg-white rounded-md border ${cardBorder} relative flex flex-col justify-between ${hasData ? 'cursor-pointer' : ''}">
+            <span class="absolute top-0 left-0 bg-[#103c5c] text-white text-[9px] font-extrabold px-1.5 py-[1.5px] rounded-tl-[11px] rounded-br-lg leading-none tabular-nums">
               ${milestone}
             </span>
             <div>${cellsHtml}</div>
-            <div class="mt-0.5 pt-0.5 border-t border-slate-300 text-right pr-0.5">
-              <div class="font-black text-[13px] text-red-700 tabular-nums leading-tight">
+            <div class="weigh-sum-box border-t border-slate-300 text-right pr-0.5">
+              <div class="weigh-sum-val font-black text-red-700 tabular-nums">
                 ${sumKg > 0 ? sumKg.toFixed(1) : '0.0'}
               </div>
-              <div class="text-[8px] font-bold text-slate-400 tabular-nums leading-none truncate">
+              <div class="text-[7.5px] font-bold text-slate-400 tabular-nums leading-none truncate">
                 ${isDuck
                   ? (sumBirds > 0 ? `${sumCages}L•${sumBirds}c` : '&nbsp;')
                   : (sumCages > 0 ? `${sumCages}l` : '&nbsp;')}
@@ -2101,7 +3168,8 @@
         st.d.cages > 0 ? `• Vịt Dạt (đã trừ lồng): ${st.dNetKg.toFixed(1)} kg (${st.d.cages} lồng, ${st.d.birds} con, TB ${st.avgD.toFixed(2)} kg/con)${st.priceD > 0 ? ' × ' + formatMoney(st.priceD) + ' = ' + formatMoney(st.moneyD) + ' đ' : ''}` : '',
         st.totalMoney > 0 ? `=> TỔNG TIỀN: ${formatMoney(st.totalMoney)} VNĐ` : '',
         payLine
-      ].filter(Boolean).join('\n');
+      ].filter(Boolean).join('
+');
 
       const ta = document.createElement('textarea');
       ta.value = lines;
@@ -2148,36 +3216,17 @@
     bindViewportScroll();
     initExitGuard();
     goHome();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        saveState(false);
+      } else if (document.visibilityState === 'visible') {
+        syncAppViewportHeight();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      saveState(false);
+    });
   </script>
-<script>
-  // Keep the app body aligned to Android Chrome's visible viewport.
-  // The keyboard reduces visualViewport.height; applying it to the body
-  // prevents the unused page-colored strip below the input bar.
-  (function () {
-    const body = document.getElementById('app-body');
-    let raf = 0;
-    const fitVisibleViewport = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const vv = window.visualViewport;
-        const height = Math.round(vv ? vv.height : window.innerHeight);
-        document.documentElement.style.setProperty('--app-height', height + 'px');
-        if (body) {
-          body.style.height = height + 'px';
-          body.style.maxHeight = height + 'px';
-        }
-      });
-    };
-    fitVisibleViewport();
-    window.addEventListener('resize', fitVisibleViewport, { passive: true });
-    window.addEventListener('orientationchange', fitVisibleViewport, { passive: true });
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', fitVisibleViewport, { passive: true });
-      window.visualViewport.addEventListener('scroll', fitVisibleViewport, { passive: true });
-    }
-    document.addEventListener('focusin', () => setTimeout(fitVisibleViewport, 250));
-    document.addEventListener('focusout', () => setTimeout(fitVisibleViewport, 250));
-  })();
-</script>
 </body>
 </html>

@@ -22,12 +22,10 @@
       overscroll-behavior-y: none;
     }
 
-    /* Keep the app fitted to the visible visual viewport when mobile keyboard opens/closes */
+    /* Keep the app fitted to the visible screen when the Android keyboard opens. */
     #app-body {
       height: var(--app-height, 100dvh);
-      max-height: var(--app-height, 100dvh);
       min-height: 0;
-      transform: translateY(var(--app-top, 0px));
     }
 
     .tabular-nums {
@@ -619,72 +617,11 @@
       });
 
       saveState();
-
-      // Nếu localStorage trống (VD trình duyệt dọn cache), thử khôi phục từ bản sao lưu IndexedDB
-      if (state.batches.length === 0 && state.trips.length === 0) {
-        openAppDb(db => {
-          if (!db) return;
-          try {
-            const tx = db.transaction('store', 'readonly');
-            const req = tx.objectStore('store').get(STORAGE_KEY);
-            req.onsuccess = () => {
-              if (!req.result) return;
-              try {
-                const parsed = JSON.parse(req.result);
-                if (parsed && Array.isArray(parsed.batches) && parsed.batches.length > 0) {
-                  state.activeTripId = parsed.activeTripId || null;
-                  state.auto3Digits = typeof parsed.auto3Digits === 'boolean' ? parsed.auto3Digits : true;
-                  state.batches = parsed.batches;
-                  state.trips = Array.isArray(parsed.trips) ? parsed.trips : [];
-                  try { localStorage.setItem(STORAGE_KEY, req.result); } catch (e) {}
-                  if (!document.getElementById('view-home').hidden) {
-                    renderHomeScreen();
-                  } else if (!document.getElementById('view-weigh').hidden) {
-                    renderWeighScreen();
-                  }
-                }
-              } catch (e) {}
-            };
-          } catch (e) {}
-        });
-      }
-    }
-
-    function openAppDb(cb) {
-      if (!window.indexedDB) {
-        if (typeof cb === 'function') cb(null);
-        return;
-      }
-      try {
-        const req = indexedDB.open('AppCanVitBackupDB', 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains('store')) {
-            db.createObjectStore('store');
-          }
-        };
-        req.onsuccess = () => cb(req.result);
-        req.onerror = () => cb(null);
-      } catch (e) {
-        if (typeof cb === 'function') cb(null);
-      }
-    }
-
-    function writeIndexedDbBackup(rawJson) {
-      openAppDb(db => {
-        if (!db) return;
-        try {
-          const tx = db.transaction('store', 'readwrite');
-          tx.objectStore('store').put(rawJson, STORAGE_KEY);
-        } catch (e) {}
-      });
     }
 
     function saveState() {
       try {
-        const raw = JSON.stringify(state);
-        localStorage.setItem(STORAGE_KEY, raw);
-        writeIndexedDbBackup(raw);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
     }
 
@@ -710,26 +647,22 @@
       return Math.round(Number(n) || 0).toLocaleString('vi-VN');
     }
 
-    let __vpRaf = 0;
     function syncAppViewportHeight() {
-      if (__vpRaf) cancelAnimationFrame(__vpRaf);
-      __vpRaf = requestAnimationFrame(() => {
-        __vpRaf = 0;
-        const bodyEl = document.getElementById('app-body');
-        if (!bodyEl) return;
-        let height = window.innerHeight;
-        let topOffset = 0;
-        if (window.visualViewport) {
-          const vv = window.visualViewport;
-          height = Math.round(vv.height || window.innerHeight);
-          topOffset = Math.max(0, Math.round(vv.offsetTop || 0));
-        }
-        document.documentElement.style.setProperty('--app-height', height + 'px');
-        document.documentElement.style.setProperty('--app-top', topOffset + 'px');
-        bodyEl.style.height = height + 'px';
-        bodyEl.style.maxHeight = height + 'px';
+      const bodyEl = document.getElementById('app-body');
+      if (!bodyEl) return;
+      if (window.visualViewport) {
+        const vv = window.visualViewport;
+        const h = Math.round(vv.height);
+        const topOffset = Math.max(0, Math.round(vv.offsetTop || 0));
+        bodyEl.style.height = h + 'px';
+        bodyEl.style.maxHeight = h + 'px';
         bodyEl.style.transform = topOffset > 0 ? `translateY(${topOffset}px)` : 'translateY(0px)';
-      });
+      } else {
+        const h = window.innerHeight;
+        bodyEl.style.height = h + 'px';
+        bodyEl.style.maxHeight = h + 'px';
+        bodyEl.style.transform = 'translateY(0px)';
+      }
     }
 
     function scrollGridToLatest() {
@@ -744,18 +677,18 @@
 
     function bindViewportScroll() {
       syncAppViewportHeight();
-      const onVvChange = () => {
-        syncAppViewportHeight();
-        setTimeout(scrollGridToLatest, 50);
-      };
-      window.addEventListener('resize', onVvChange, { passive: true });
-      window.addEventListener('orientationchange', onVvChange, { passive: true });
       if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', onVvChange, { passive: true });
-        window.visualViewport.addEventListener('scroll', onVvChange, { passive: true });
+        const onVvChange = () => {
+          syncAppViewportHeight();
+          setTimeout(scrollGridToLatest, 40);
+        };
+        window.visualViewport.addEventListener('resize', onVvChange);
+        window.visualViewport.addEventListener('scroll', onVvChange);
       }
-      document.addEventListener('focusin', () => setTimeout(onVvChange, 180), { passive: true });
-      document.addEventListener('focusout', () => setTimeout(onVvChange, 180), { passive: true });
+      window.addEventListener('resize', () => {
+        syncAppViewportHeight();
+        setTimeout(scrollGridToLatest, 40);
+      });
     }
 
     function initExitGuard() {
@@ -1146,7 +1079,7 @@
         refreshSummaryNumbers();
       }
       showToast('Đã mở khóa để sửa');
-      if (typeof next === 'function') setTimeout(next, 30);
+      if (typeof next === 'function') next();
     }
 
     function handleSaveToggle() {
@@ -2145,7 +2078,6 @@
 
     function copySummaryText() {
       const trip = getTrip();
-      if (!trip) return;
       const batch = getBatchById(trip.batchId);
       const st = calculateStats(trip);
 
@@ -2216,16 +2148,36 @@
     bindViewportScroll();
     initExitGuard();
     goHome();
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        saveState();
-      } else if (document.visibilityState === 'visible') {
-        syncAppViewportHeight();
-      }
-    });
-    window.addEventListener('pagehide', () => {
-      saveState();
-    });
   </script>
+<script>
+  // Keep the app body aligned to Android Chrome's visible viewport.
+  // The keyboard reduces visualViewport.height; applying it to the body
+  // prevents the unused page-colored strip below the input bar.
+  (function () {
+    const body = document.getElementById('app-body');
+    let raf = 0;
+    const fitVisibleViewport = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const vv = window.visualViewport;
+        const height = Math.round(vv ? vv.height : window.innerHeight);
+        document.documentElement.style.setProperty('--app-height', height + 'px');
+        if (body) {
+          body.style.height = height + 'px';
+          body.style.maxHeight = height + 'px';
+        }
+      });
+    };
+    fitVisibleViewport();
+    window.addEventListener('resize', fitVisibleViewport, { passive: true });
+    window.addEventListener('orientationchange', fitVisibleViewport, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', fitVisibleViewport, { passive: true });
+      window.visualViewport.addEventListener('scroll', fitVisibleViewport, { passive: true });
+    }
+    document.addEventListener('focusin', () => setTimeout(fitVisibleViewport, 250));
+    document.addEventListener('focusout', () => setTimeout(fitVisibleViewport, 250));
+  })();
+</script>
 </body>
 </html>

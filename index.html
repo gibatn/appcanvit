@@ -34,46 +34,100 @@
       display: none !important;
     }
 
-    /* Thẻ 5 ô: số to rõ (13.5px đậm 900), chỉ nén khoảng hở để vẫn nhìn đủ 5 số khi mở bàn phím */
+    /* Thẻ 5 ô bo tròn kiểu sổ cân mẫu, số to rõ (17px đậm 800), nén khoảng thở để đủ 5 số */
     .weigh-card {
-      padding-top: 10px !important;
-      padding-bottom: 1px !important;
-      padding-left: 2px !important;
-      padding-right: 2px !important;
+      border-radius: 12px !important;
+      padding-top: 11px !important;
+      padding-bottom: 3px !important;
+      padding-left: 3px !important;
+      padding-right: 3px !important;
     }
 
     .weigh-row {
       padding-top: 0px !important;
       padding-bottom: 0px !important;
-      line-height: 1.04 !important;
-      min-height: 14.5px;
+      line-height: 1.06 !important;
+      min-height: 18px;
     }
 
     .weigh-row-val {
-      font-size: 13.5px !important;
-      font-weight: 900 !important;
-      line-height: 1.04 !important;
-      letter-spacing: -0.02em;
+      font-size: 17px !important;
+      font-weight: 800 !important;
+      line-height: 1.06 !important;
+      letter-spacing: -0.025em;
     }
 
     .weigh-row-tag {
       font-size: 7px !important;
       line-height: 1 !important;
+      letter-spacing: -0.02em;
     }
 
     .weigh-empty {
-      height: 14.5px !important;
+      height: 18px !important;
     }
 
     .weigh-sum-box {
-      margin-top: 1px !important;
-      padding-top: 1px !important;
+      margin-top: 2px !important;
+      padding-top: 2px !important;
     }
 
     .weigh-sum-val {
-      font-size: 13.5px !important;
-      line-height: 1.06 !important;
-      letter-spacing: -0.02em;
+      font-size: 17px !important;
+      font-weight: 800 !important;
+      line-height: 1.08 !important;
+      letter-spacing: -0.025em;
+    }
+    /* Bàn phím số tích hợp ngay trên web, không kích hoạt bàn phím hệ thống */
+    #custom-numpad {
+      background: #e2e8f0;
+      border-top: 1px solid #cbd5e1;
+      padding: 4px 5px 5px 5px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .numpad-key {
+      height: 38px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .numpad-key:active {
+      background: #cbd5e1;
+    }
+
+    .numpad-key-fn {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .numpad-key-ok {
+      background: #103c5c;
+      color: #ffffff;
+      border-color: #103c5c;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .numpad-key-ok:active {
+      background: #0b2c44;
     }
   </style>
 </head>
@@ -165,7 +219,7 @@
       </header>
 
       <main id="grid-scroll-area" class="flex-1 overflow-y-auto p-1 min-h-0 bg-slate-200/50">
-        <div id="grid-cards" class="grid grid-cols-5 gap-1"></div>
+        <div id="grid-cards" class="grid grid-cols-5 gap-1.5"></div>
       </main>
 
       <section class="bg-white border-t border-slate-300 px-2 pt-1 pb-1 shrink-0 space-y-0.5">
@@ -227,23 +281,23 @@
 
         <div id="stats-row" class="grid grid-cols-5 gap-1 text-center">
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-1-val" class="text-[11px] sm:text-sm font-black text-[#0c3b6a] tabular-nums leading-tight truncate">0l • 0m</div>
+            <div id="stat-1-val" class="text-xs sm:text-sm font-black text-[#0c3b6a] tabular-nums leading-tight truncate">0l • 0m</div>
             <div id="stat-1-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">Lồng • Mã</div>
           </div>
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-2-val" class="text-[11px] sm:text-sm font-black text-[#d84315] tabular-nums leading-tight truncate">0</div>
+            <div id="stat-2-val" class="text-xs sm:text-sm font-black text-[#d84315] tabular-nums leading-tight truncate">0</div>
             <div id="stat-2-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">Tổng con</div>
           </div>
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-3-val" class="text-[11px] sm:text-sm font-black text-emerald-700 tabular-nums leading-tight truncate">0.00</div>
+            <div id="stat-3-val" class="text-xs sm:text-sm font-black text-emerald-700 tabular-nums leading-tight truncate">0.00</div>
             <div id="stat-3-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">TB kg/con</div>
           </div>
           <div id="stat-net-box" class="bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300">
-            <div id="stat-net-val" class="text-[11px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate">0.0</div>
+            <div id="stat-net-val" class="text-xs sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate">0.0</div>
             <div id="stat-net-lbl" class="text-[8px] font-extrabold text-emerald-700 leading-none truncate">kg vịt (đã trừ lồng)</div>
           </div>
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-4-val" class="text-[11px] sm:text-sm font-black text-[#103c5c] tabular-nums leading-tight truncate">0.0</div>
+            <div id="stat-4-val" class="text-xs sm:text-sm font-black text-[#103c5c] tabular-nums leading-tight truncate">0.0</div>
             <div id="stat-4-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">Tổng cân</div>
           </div>
         </div>
@@ -251,16 +305,14 @@
         <div id="main-input-box" class="flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden">
           <div class="flex-1 min-w-0 px-2 py-0.5 flex flex-col justify-center">
             <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none truncate">Nhập số cân</span>
-            <input id="main-weight-input" type="search" inputmode="decimal"
+            <input id="main-weight-input" type="text" readonly
               name="weigh_val_no_autofill"
               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-              enterkeyhint="done" data-form-type="other" data-lpignore="true" data-1p-ignore="true"
-              aria-autocomplete="none"
-              placeholder="VD: 345 → 34.5"
-              onfocus="guardFocus(this)"
-              oninput="handleMainWeightInput(this)"
-              onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitManualWeight(); }"
-              class="w-full min-w-0 text-base sm:text-xl font-black text-slate-900 tabular-nums leading-tight focus:outline-none bg-transparent">
+              data-form-type="other" data-lpignore="true" data-1p-ignore="true"
+              placeholder="Gõ 3 số (VD: 345)"
+              onclick="openWebNumpad()"
+              onfocus="openWebNumpad()"
+              class="w-full min-w-0 text-xl sm:text-2xl font-black text-slate-900 tabular-nums leading-tight focus:outline-none bg-transparent cursor-pointer">
           </div>
 
           <button type="button" id="btn-auto3" onclick="toggleAuto3()"
@@ -273,6 +325,37 @@
             class="px-3 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
             NHẬP
           </button>
+        </div>
+
+        <div id="custom-numpad">
+          <div class="numpad-grid">
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('1')">1</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('2')">2</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('3')">3</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('4')">4</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('5')">5</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('6')">6</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('7')">7</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('8')">8</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('9')">9</button>
+            <button type="button" class="numpad-key numpad-key-fn" onclick="numpadPressDot()">.</button>
+            <button type="button" class="numpad-key" onclick="numpadPressDigit('0')">0</button>
+            <button type="button" class="numpad-key numpad-key-fn" onclick="numpadBackspace()">⌫</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1 mt-1">
+            <button type="button" onclick="numpadClear()"
+              class="py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-extrabold text-xs active:bg-slate-200">
+              Xóa
+            </button>
+            <button type="button" onclick="toggleWebNumpad()"
+              class="py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600 font-bold text-xs active:bg-slate-200">
+              Ẩn phím
+            </button>
+            <button type="button" onclick="submitManualWeight()"
+              class="py-1.5 rounded-lg bg-[#103c5c] text-white font-black text-xs active:bg-[#0b2c44]">
+              NHẬP NGAY
+            </button>
+          </div>
         </div>
 
       </section>
@@ -769,6 +852,8 @@
       document.getElementById('view-home').hidden = true;
       document.getElementById('view-weigh').hidden = false;
       renderWeighScreen();
+      const pad = document.getElementById('custom-numpad');
+      if (pad) pad.hidden = !webNumpadVisible;
     }
 
     function openModal(id) {
@@ -1252,7 +1337,7 @@
       renderWeighScreen();
       const trip = getTrip();
       if (trip && !trip.isSaved) {
-        document.getElementById('main-weight-input').focus();
+        openWebNumpad();
       }
     }
 
@@ -1361,6 +1446,68 @@
       }
     }
 
+    let webNumpadVisible = true;
+
+    function openWebNumpad() {
+      const trip = getTrip();
+      if (trip && trip.isSaved) {
+        trip.isSaved = false;
+        saveState();
+        renderWeighScreen();
+        showToast('Đã tự mở khóa để nhập tiếp');
+      }
+      webNumpadVisible = true;
+      const pad = document.getElementById('custom-numpad');
+      if (pad) pad.hidden = false;
+      syncAppViewportHeight();
+      scrollGridToLatest();
+    }
+
+    function toggleWebNumpad() {
+      webNumpadVisible = !webNumpadVisible;
+      const pad = document.getElementById('custom-numpad');
+      if (pad) pad.hidden = !webNumpadVisible;
+      syncAppViewportHeight();
+      scrollGridToLatest();
+    }
+
+    function numpadPressDigit(d) {
+      openWebNumpad();
+      const inp = document.getElementById('main-weight-input');
+      if (!inp) return;
+      if (inp.value.length >= 8) return;
+      inp.value = (inp.value || '') + d;
+      handleMainWeightInput(inp);
+    }
+
+    function numpadPressDot() {
+      openWebNumpad();
+      const inp = document.getElementById('main-weight-input');
+      if (!inp) return;
+      if (inp.value.includes('.')) return;
+      if (!inp.value) {
+        inp.value = '0.';
+      } else {
+        inp.value += '.';
+      }
+      handleMainWeightInput(inp);
+    }
+
+    function numpadBackspace() {
+      openWebNumpad();
+      const inp = document.getElementById('main-weight-input');
+      if (!inp) return;
+      inp.value = (inp.value || '').slice(0, -1);
+      handleMainWeightInput(inp);
+    }
+
+    function numpadClear() {
+      const inp = document.getElementById('main-weight-input');
+      if (!inp) return;
+      inp.value = '';
+      handleMainWeightInput(inp);
+    }
+
     function handleMainWeightInput(inputEl) {
       const trip = getTrip();
       if (trip && trip.isSaved) {
@@ -1408,7 +1555,7 @@
       const inp = document.getElementById('main-weight-input');
       const raw = inp.value.replace(/,/g, '.').trim();
       if (!raw) {
-        inp.focus();
+        openWebNumpad();
         return;
       }
 
@@ -1430,7 +1577,7 @@
 
       appendWeightEntry(weight);
       inp.value = '';
-      inp.focus();
+      openWebNumpad();
     }
 
     function appendWeightEntry(weight) {
@@ -1695,7 +1842,7 @@
 
         html += `
           <div ${clickHandler} class="weigh-card bg-white rounded-md border ${cardBorder} relative flex flex-col justify-between ${hasData ? 'cursor-pointer' : ''}">
-            <span class="absolute top-0 left-0 bg-[#103c5c] text-white text-[8.5px] font-extrabold px-1 py-[1px] rounded-tl-md rounded-br-md leading-none tabular-nums">
+            <span class="absolute top-0 left-0 bg-[#103c5c] text-white text-[9px] font-extrabold px-1.5 py-[1.5px] rounded-tl-[11px] rounded-br-lg leading-none tabular-nums">
               ${milestone}
             </span>
             <div>${cellsHtml}</div>

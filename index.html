@@ -33,6 +33,45 @@
     [hidden] {
       display: none !important;
     }
+
+    /* Ép gọn thẻ & 5 dòng để luôn nhìn thấy đủ 5 số ngay cả khi bật bàn phím */
+    .weigh-card {
+      padding-top: 11px !important;
+      padding-bottom: 2px !important;
+      padding-left: 2px !important;
+      padding-right: 2px !important;
+    }
+
+    .weigh-row {
+      padding-top: 0px !important;
+      padding-bottom: 0px !important;
+      line-height: 1.12 !important;
+      min-height: 13.5px;
+    }
+
+    .weigh-row-val {
+      font-size: 11px !important;
+      line-height: 1.12 !important;
+    }
+
+    .weigh-row-tag {
+      font-size: 7.5px !important;
+      line-height: 1.1 !important;
+    }
+
+    .weigh-empty {
+      height: 13.5px !important;
+    }
+
+    .weigh-sum-box {
+      margin-top: 2px !important;
+      padding-top: 2px !important;
+    }
+
+    .weigh-sum-val {
+      font-size: 11.5px !important;
+      line-height: 1.15 !important;
+    }
   </style>
 </head>
 <body id="app-body" class="h-screen flex flex-col overflow-hidden bg-slate-100">
@@ -76,9 +115,9 @@
     <div id="view-weigh" hidden class="flex flex-col h-full">
 
       <header class="bg-[#103c5c] text-white shrink-0">
-        <div class="flex items-center justify-between px-2 py-1.5 gap-1">
+        <div class="flex items-center justify-between px-2 py-1 gap-1">
           <button type="button" onclick="goHome()"
-            class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white text-xs font-black shrink-0 flex items-center gap-1 active:bg-white/25">
+            class="px-2 py-1 rounded-lg bg-white/15 text-white text-xs font-black shrink-0 flex items-center gap-1 active:bg-white/25">
             <span>← Nhóm</span>
           </button>
 
@@ -93,11 +132,11 @@
 
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" id="btn-save-header" onclick="handleSaveToggle()"
-              class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-black">
+              class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black">
               LƯU
             </button>
             <button type="button" onclick="openSummaryModal()"
-              class="px-2.5 py-1.5 rounded-lg bg-white/15 text-white text-[11px] font-extrabold active:bg-white/25">
+              class="px-2.5 py-1 rounded-lg bg-white/15 text-white text-[11px] font-extrabold active:bg-white/25">
               Tính tiền
             </button>
           </div>
@@ -105,17 +144,17 @@
 
         <div class="grid grid-cols-3 bg-[#0b2c44] text-xs font-extrabold">
           <button type="button" id="tab-tare" onclick="switchTab('tare')"
-            class="py-1.5 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
+            class="py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
             <span>CÂN LỒNG</span>
             <span id="badge-tare" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span>
           </button>
           <button type="button" id="tab-duck_y" onclick="switchTab('duck_y')"
-            class="py-1.5 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1">
+            class="py-1 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1">
             <span>VỊT Y</span>
             <span id="badge-duck_y" class="text-[10px] bg-white/20 px-1.5 rounded-full tabular-nums">0l</span>
           </button>
           <button type="button" id="tab-duck_d" onclick="switchTab('duck_d')"
-            class="py-1.5 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
+            class="py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1">
             <span>VỊT DẠT</span>
             <span id="badge-duck_d" class="text-[10px] bg-white/15 px-1.5 rounded-full tabular-nums">0l</span>
           </button>
@@ -126,10 +165,10 @@
         <div id="grid-cards" class="grid grid-cols-5 gap-1"></div>
       </main>
 
-      <section class="bg-white border-t border-slate-300 px-2 pt-1 pb-1.5 shrink-0 space-y-1">
+      <section class="bg-white border-t border-slate-300 px-2 pt-1 pb-1 shrink-0 space-y-0.5">
 
         <div id="toolbar-tare" hidden class="space-y-0.5">
-          <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-1 rounded-lg border border-slate-200 text-[11px]">
+          <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-0.5 rounded-lg border border-slate-200 text-[11px]">
             <div class="flex items-center gap-0.5 shrink-0">
               <button type="button" id="btn-tare-c5" onclick="setTarePerBatch(5)" class="px-1.5 py-0.5 rounded font-extrabold border bg-[#103c5c] text-white border-[#103c5c]">5l</button>
               <button type="button" id="btn-tare-c6" onclick="setTarePerBatch(6)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">6l</button>
@@ -138,11 +177,11 @@
               <input id="input-tare-per-batch" type="tel" inputmode="numeric" value="5"
                 onfocus="guardFocus(this); this.select();"
                 oninput="updateTarePerBatch(this)"
-                class="w-7 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#103c5c]">
+                class="w-7 h-5 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#103c5c]">
             </div>
 
             <button type="button" id="btn-tare-est" onclick="toggleTareEstimate()"
-              class="px-1.5 py-1 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300">
+              class="px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300">
               Ước tính: TẮT
             </button>
 
@@ -151,15 +190,15 @@
               <input id="input-tare-total-cages" type="tel" inputmode="numeric" value="200"
                 onfocus="guardFocus(this); this.select();"
                 oninput="updateTareTotalCages(this)"
-                class="w-11 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#d84315]">
+                class="w-11 h-5 text-center rounded border border-slate-300 bg-white font-black text-xs text-[#d84315]">
               <span class="text-[10px] font-bold text-slate-500">l</span>
             </div>
           </div>
-          <div id="ui-tare-note" class="text-center text-[10px] font-bold text-slate-500 truncate"></div>
+          <div id="ui-tare-note" class="text-center text-[9.5px] font-bold text-slate-500 leading-tight truncate"></div>
         </div>
 
         <div id="toolbar-duck" class="space-y-0.5">
-          <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-1 rounded-lg border border-slate-200 text-[11px]">
+          <div class="flex items-center justify-between gap-1 bg-slate-50 px-1.5 py-0.5 rounded-lg border border-slate-200 text-[11px]">
             <div class="flex items-center gap-0.5 shrink-0">
               <button type="button" id="btn-cages-1" onclick="setDuckCagesPerBatch(1)" class="px-1.5 py-0.5 rounded font-extrabold border bg-white text-slate-700 border-slate-300">1 Lồng</button>
               <button type="button" id="btn-cages-2" onclick="setDuckCagesPerBatch(2)" class="px-1.5 py-0.5 rounded font-extrabold border bg-emerald-700 text-white border-emerald-700">2 Lồng</button>
@@ -167,7 +206,7 @@
               <input id="input-cages-per-batch" type="tel" inputmode="numeric" value="2"
                 onfocus="guardFocus(this); this.select();"
                 oninput="handleCustomCagesInput(this)"
-                class="w-7 h-6 text-center rounded border border-slate-300 bg-white font-black text-xs text-slate-900">
+                class="w-7 h-5 text-center rounded border border-slate-300 bg-white font-black text-xs text-slate-900">
             </div>
 
             <div class="flex items-center gap-0.5 shrink-0">
@@ -176,38 +215,38 @@
               <input id="input-birds-per-cage" type="tel" inputmode="numeric" value="4"
                 onfocus="guardFocus(this); this.select();"
                 oninput="handleCustomBirdsInput(this)"
-                class="w-7 h-6 text-center rounded border-2 border-slate-300 bg-white font-black text-xs text-slate-900">
+                class="w-7 h-5 text-center rounded border-2 border-slate-300 bg-white font-black text-xs text-slate-900">
               <span class="text-[10px] font-bold text-slate-500">c/l</span>
             </div>
           </div>
-          <div id="ui-duck-note" class="text-center text-[10px] font-bold text-slate-500 truncate"></div>
+          <div id="ui-duck-note" class="text-center text-[9.5px] font-bold text-slate-500 leading-tight truncate"></div>
         </div>
 
         <div id="stats-row" class="grid grid-cols-5 gap-1 text-center">
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-1-val" class="text-[12px] sm:text-sm font-black text-[#0c3b6a] tabular-nums leading-tight truncate">0l • 0m</div>
-            <div id="stat-1-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Lồng • Mã</div>
+            <div id="stat-1-val" class="text-[11px] sm:text-sm font-black text-[#0c3b6a] tabular-nums leading-tight truncate">0l • 0m</div>
+            <div id="stat-1-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">Lồng • Mã</div>
           </div>
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-2-val" class="text-[12px] sm:text-sm font-black text-[#d84315] tabular-nums leading-tight truncate">0</div>
-            <div id="stat-2-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Tổng con</div>
+            <div id="stat-2-val" class="text-[11px] sm:text-sm font-black text-[#d84315] tabular-nums leading-tight truncate">0</div>
+            <div id="stat-2-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">Tổng con</div>
           </div>
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-3-val" class="text-[12px] sm:text-sm font-black text-emerald-700 tabular-nums leading-tight truncate">0.00</div>
-            <div id="stat-3-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">TB kg/con</div>
+            <div id="stat-3-val" class="text-[11px] sm:text-sm font-black text-emerald-700 tabular-nums leading-tight truncate">0.00</div>
+            <div id="stat-3-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">TB kg/con</div>
           </div>
           <div id="stat-net-box" class="bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300">
-            <div id="stat-net-val" class="text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate">0.0</div>
+            <div id="stat-net-val" class="text-[11px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate">0.0</div>
             <div id="stat-net-lbl" class="text-[8px] font-extrabold text-emerald-700 leading-none truncate">kg vịt (đã trừ lồng)</div>
           </div>
           <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-4-val" class="text-[12px] sm:text-sm font-black text-[#103c5c] tabular-nums leading-tight truncate">0.0</div>
-            <div id="stat-4-lbl" class="text-[9px] font-bold text-slate-500 leading-none truncate">Tổng cân</div>
+            <div id="stat-4-val" class="text-[11px] sm:text-sm font-black text-[#103c5c] tabular-nums leading-tight truncate">0.0</div>
+            <div id="stat-4-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">Tổng cân</div>
           </div>
         </div>
 
         <div id="main-input-box" class="flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden">
-          <div class="flex-1 min-w-0 px-2.5 py-1 flex flex-col justify-center">
+          <div class="flex-1 min-w-0 px-2 py-0.5 flex flex-col justify-center">
             <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none truncate">Nhập số cân</span>
             <input id="main-weight-input" type="text" inputmode="decimal"
               autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false"
@@ -216,7 +255,7 @@
               onfocus="guardFocus(this)"
               oninput="handleMainWeightInput(this)"
               onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitManualWeight(); }"
-              class="w-full min-w-0 text-lg sm:text-xl font-black text-slate-900 tabular-nums leading-tight focus:outline-none bg-transparent">
+              class="w-full min-w-0 text-base sm:text-xl font-black text-slate-900 tabular-nums leading-tight focus:outline-none bg-transparent">
           </div>
 
           <button type="button" id="btn-auto3" onclick="toggleAuto3()"
@@ -226,7 +265,7 @@
           </button>
 
           <button type="button" onclick="submitManualWeight()"
-            class="px-3.5 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
+            class="px-3 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
             NHẬP
           </button>
         </div>
@@ -1436,10 +1475,10 @@
 
       const btnSave = document.getElementById('btn-save-header');
       if (isSaved) {
-        btnSave.className = 'px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black';
+        btnSave.className = 'px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black';
         btnSave.textContent = 'ĐÃ LƯU 🔒';
       } else {
-        btnSave.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-black';
+        btnSave.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black';
         btnSave.textContent = 'LƯU';
       }
 
@@ -1449,8 +1488,8 @@
       inputLbl.className = 'text-[9px] font-extrabold text-[#103c5c] leading-none truncate';
       inputLbl.textContent = isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân';
 
-      const activeCls = 'py-1.5 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1';
-      const inactiveCls = 'py-1.5 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1';
+      const activeCls = 'py-1 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1';
+      const inactiveCls = 'py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1';
       document.getElementById('tab-tare').className = activeTab === 'tare' ? activeCls : inactiveCls;
       document.getElementById('tab-duck_y').className = activeTab === 'duck_y' ? activeCls : inactiveCls;
       document.getElementById('tab-duck_d').className = activeTab === 'duck_d' ? activeCls : inactiveCls;
@@ -1464,11 +1503,11 @@
       const btnEst = document.getElementById('btn-tare-est');
       const wrapTotal = document.getElementById('wrap-tare-total');
       if (trip.tareEstEnabled) {
-        btnEst.className = 'px-1.5 py-1 rounded font-extrabold border text-[10px] shrink-0 bg-emerald-700 text-white border-emerald-700';
+        btnEst.className = 'px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-emerald-700 text-white border-emerald-700';
         btnEst.textContent = 'Ước tính: BẬT';
         wrapTotal.classList.remove('opacity-50');
       } else {
-        btnEst.className = 'px-1.5 py-1 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300';
+        btnEst.className = 'px-1.5 py-0.5 rounded font-extrabold border text-[10px] shrink-0 bg-white text-slate-700 border-slate-300';
         btnEst.textContent = 'Ước tính: TẮT';
         wrapTotal.classList.add('opacity-50');
       }
@@ -1507,8 +1546,8 @@
         customInp.value = duckBirdsPerCage;
         const isCustom = duckBirdsPerCage !== 4 && duckBirdsPerCage !== 5;
         customInp.className = isCustom
-          ? 'w-7 h-6 text-center rounded border-2 border-[#103c5c] bg-blue-50 font-black text-xs text-[#103c5c]'
-          : 'w-7 h-6 text-center rounded border-2 border-slate-300 bg-white font-black text-xs text-slate-900';
+          ? 'w-7 h-5 text-center rounded border-2 border-[#103c5c] bg-blue-50 font-black text-xs text-[#103c5c]'
+          : 'w-7 h-5 text-center rounded border-2 border-slate-300 bg-white font-black text-xs text-slate-900';
       }
     }
 
@@ -1553,7 +1592,7 @@
         document.getElementById('stat-3-val').textContent = st.avgKgPerCage.toFixed(2);
         document.getElementById('stat-3-lbl').textContent = 'TB kg/lồng';
         netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
-        netVal.className = 'text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        netVal.className = 'text-[11px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
         netVal.textContent = st.totalNetKg.toFixed(1);
         netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
         netLbl.textContent = 'kg vịt (đã trừ lồng)';
@@ -1567,7 +1606,7 @@
         document.getElementById('stat-3-val').textContent = st.avgY.toFixed(2);
         document.getElementById('stat-3-lbl').textContent = 'TB kg/con';
         netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
-        netVal.className = 'text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        netVal.className = 'text-[11px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
         netVal.textContent = st.yNetKg.toFixed(1);
         netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
         netLbl.textContent = 'kg vịt (đã trừ lồng)';
@@ -1581,7 +1620,7 @@
         document.getElementById('stat-3-val').textContent = st.avgD.toFixed(2);
         document.getElementById('stat-3-lbl').textContent = 'TB kg/con';
         netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
-        netVal.className = 'text-[12px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        netVal.className = 'text-[11px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
         netVal.textContent = st.dNetKg.toFixed(1);
         netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
         netLbl.textContent = 'kg vịt (đã trừ lồng)';
@@ -1629,19 +1668,19 @@
 
             if (w === 0) {
               const zeroCls = isLatest ? 'bg-amber-100 rounded ring-1 ring-amber-400 text-amber-900' : 'text-amber-700/70';
-              cellsHtml += `<div ${latestAttr} class="text-right pr-1 py-[1px] font-bold text-[13px] leading-tight tabular-nums ${zeroCls}">0.0</div>`;
+              cellsHtml += `<div ${latestAttr} class="weigh-row weigh-row-val text-right pr-1 font-bold tabular-nums ${zeroCls}">0.0</div>`;
             } else {
               const tag = isDuck ? `${c}L/${b}c` : `${c}l`;
-              const rowCls = isLatest ? 'bg-amber-100 rounded px-1 -mx-0.5 ring-1 ring-amber-400' : 'px-1';
+              const rowCls = isLatest ? 'bg-amber-100 rounded px-0.5 ring-1 ring-amber-400' : 'px-0.5';
               cellsHtml += `
-                <div ${latestAttr} class="flex items-baseline justify-between ${rowCls} py-[1px] leading-tight tabular-nums">
-                  <span class="text-[8px] font-bold ${isLatest ? 'text-amber-800' : 'text-slate-400'}">${tag}</span>
-                  <span class="font-extrabold text-[13px] ${isLatest ? 'text-red-700' : 'text-slate-900'}">${w.toFixed(1)}</span>
+                <div ${latestAttr} class="weigh-row flex items-baseline justify-between ${rowCls} tabular-nums">
+                  <span class="weigh-row-tag font-bold ${isLatest ? 'text-amber-800' : 'text-slate-400'}">${tag}</span>
+                  <span class="weigh-row-val font-extrabold ${isLatest ? 'text-red-700' : 'text-slate-900'}">${w.toFixed(1)}</span>
                 </div>
               `;
             }
           } else {
-            cellsHtml += `<div class="h-[18px]"></div>`;
+            cellsHtml += `<div class="weigh-empty"></div>`;
           }
         }
 
@@ -1650,16 +1689,16 @@
         const cardBorder = hasLatestInCard ? 'border-amber-500 ring-1 ring-amber-400' : 'border-slate-300';
 
         html += `
-          <div ${clickHandler} class="bg-white rounded-md border ${cardBorder} pt-3.5 pb-1 px-0.5 relative flex flex-col justify-between ${hasData ? 'cursor-pointer' : ''}">
-            <span class="absolute top-0 left-0 bg-[#103c5c] text-white text-[9px] font-extrabold px-1 py-[1px] rounded-tl-md rounded-br-md leading-none tabular-nums">
+          <div ${clickHandler} class="weigh-card bg-white rounded-md border ${cardBorder} relative flex flex-col justify-between ${hasData ? 'cursor-pointer' : ''}">
+            <span class="absolute top-0 left-0 bg-[#103c5c] text-white text-[8.5px] font-extrabold px-1 py-[1px] rounded-tl-md rounded-br-md leading-none tabular-nums">
               ${milestone}
             </span>
             <div>${cellsHtml}</div>
-            <div class="mt-0.5 pt-0.5 border-t border-slate-300 text-right pr-0.5">
-              <div class="font-black text-[13px] text-red-700 tabular-nums leading-tight">
+            <div class="weigh-sum-box border-t border-slate-300 text-right pr-0.5">
+              <div class="weigh-sum-val font-black text-red-700 tabular-nums">
                 ${sumKg > 0 ? sumKg.toFixed(1) : '0.0'}
               </div>
-              <div class="text-[8px] font-bold text-slate-400 tabular-nums leading-none truncate">
+              <div class="text-[7.5px] font-bold text-slate-400 tabular-nums leading-none truncate">
                 ${isDuck
                   ? (sumBirds > 0 ? `${sumCages}L•${sumBirds}c` : '&nbsp;')
                   : (sumCages > 0 ? `${sumCages}l` : '&nbsp;')}

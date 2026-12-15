@@ -469,6 +469,7 @@
         <div class="text-[10px] font-bold uppercase tracking-wider text-blue-200">TỔNG CỘNG THÀNH TIỀN (VNĐ)</div>
         <div id="sum-total-money" class="text-2xl font-black text-amber-300 tabular-nums mt-0.5">0 đ</div>
         <div id="sum-money-formula" class="text-[11px] text-blue-200 mt-0.5">Nhập đơn giá để tính tổng tiền</div>
+        <div id="sum-per-bird-compact" class="text-[11px] font-extrabold text-amber-200 tabular-nums mt-1">0con  0.00kg/con  0đ/con</div>
       </div>
 
       <div class="bg-slate-50 rounded-2xl p-3 border-2 border-slate-200 space-y-2">
@@ -1140,6 +1141,8 @@
           groupCash += st.cashAmount;
           groupBank += st.bankAmount;
         });
+        const groupKgCon = groupBirds > 0 ? (groupKg / groupBirds) : 0;
+        const groupTienCon = groupBirds > 0 ? Math.round(groupMoney / groupBirds) : 0;
 
         const isCollapsed = !!batch.collapsed;
 
@@ -1185,6 +1188,9 @@
                         <div class="text-[11px] font-bold text-slate-600 tabular-nums mt-1">
                           Vịt (đã trừ lồng): <strong class="text-emerald-700">${st.totalNetKg.toFixed(1)} kg</strong> • ${st.totalDuckBirds} con
                         </div>
+                        <div class="text-[11px] font-extrabold text-slate-700 tabular-nums mt-0.5">
+                          ${st.totalDuckBirds}con  ${st.avgTotal.toFixed(2)}kg/con  ${formatMoney(st.avgPricePerBird)}đ/con
+                        </div>
                         ${payInfoHtml}
                       </div>
                       <span class="text-xs font-black text-[#103c5c] shrink-0">Cân →</span>
@@ -1213,6 +1219,9 @@
 
                 <div class="flex items-center justify-between text-xs font-extrabold text-slate-700 tabular-nums">
                   <span>Tổng vịt (đã trừ lồng): <strong class="text-emerald-700">${groupKg.toFixed(1)} kg</strong> • ${groupBirds} con</span>
+                </div>
+                <div class="text-[11px] font-extrabold text-slate-700 tabular-nums">
+                  ${groupBirds}con  ${groupKgCon.toFixed(2)}kg/con  ${formatMoney(groupTienCon)}đ/con
                 </div>
 
                 <div class="bg-white rounded-xl border border-slate-200 p-2 space-y-1">
@@ -1551,7 +1560,15 @@
         deductedTareCages, deductedTareKg, isExcessCages, excessCages,
         y, d, yNetKg, dNetKg, avgY, avgD,
         priceY, priceD: effectivePriceD, moneyY, moneyD,
-        totalDuckCages, totalDuckGrossKg, totalDuckBirds, totalNetKg, avgTotal,
+        const avgPricePerBird = totalDuckBirds > 0 ? Math.round(totalMoney / totalDuckBirds) : 0;
+
+      return {
+        sampleTareKg, sampleTareCages, sampleCount, displayTareCodeCount,
+        avgKgPerCage, estTotalCages, totalTareCages, totalTareKg,
+        deductedTareCages, deductedTareKg, isExcessCages, excessCages,
+        y, d, yNetKg, dNetKg, avgY, avgD,
+        priceY, priceD: effectivePriceD, moneyY, moneyD,
+        totalDuckCages, totalDuckGrossKg, totalDuckBirds, totalNetKg, avgTotal, avgPricePerBird,
         totalMoney, cashAmount, bankAmount, payOverAmount
       };
     }
@@ -2442,6 +2459,8 @@
       if (st.priceD > 0 && st.dNetKg > 0) parts.push(`Dạt: ${st.dNetKg.toFixed(1)}kg × ${formatMoney(st.priceD)}`);
       document.getElementById('sum-money-formula').textContent =
         parts.length > 0 ? parts.join(' + ') : 'Nhập đơn giá Vịt Y để tự gợi ý giá Vịt Dạt thấp hơn 3.000đ/kg';
+      document.getElementById('sum-per-bird-compact').textContent =
+        `${st.totalDuckBirds}con  ${st.avgTotal.toFixed(2)}kg/con  ${formatMoney(st.avgPricePerBird)}đ/con`;
 
       syncPaymentUI(trip, st, activeTypingField);
       refreshBadgesAndStats();

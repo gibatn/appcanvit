@@ -280,25 +280,25 @@
         </div>
 
         <div id="stats-row" class="grid grid-cols-5 gap-1 text-center">
-          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-1-val" class="text-xs sm:text-sm font-black text-[#0c3b6a] tabular-nums leading-tight truncate">0l • 0m</div>
-            <div id="stat-1-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">Lồng • Mã</div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
+            <div id="stat-1-val" class="text-[13px] sm:text-[15px] font-black text-[#0c3b6a] tabular-nums leading-tight tracking-tight">0l • 0m</div>
+            <div id="stat-1-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">Lồng • Mã</div>
           </div>
-          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-2-val" class="text-xs sm:text-sm font-black text-[#d84315] tabular-nums leading-tight truncate">0</div>
-            <div id="stat-2-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">Tổng con</div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
+            <div id="stat-2-val" class="text-[13px] sm:text-[15px] font-black text-[#d84315] tabular-nums leading-tight tracking-tight">0</div>
+            <div id="stat-2-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">Tổng con</div>
           </div>
-          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-3-val" class="text-xs sm:text-sm font-black text-emerald-700 tabular-nums leading-tight truncate">0.00</div>
-            <div id="stat-3-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">TB kg/con</div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
+            <div id="stat-3-val" class="text-[13px] sm:text-[15px] font-black text-emerald-700 tabular-nums leading-tight tracking-tight">0.00</div>
+            <div id="stat-3-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">TB kg/con</div>
           </div>
-          <div id="stat-net-box" class="bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300">
-            <div id="stat-net-val" class="text-xs sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate">0.0</div>
-            <div id="stat-net-lbl" class="text-[8px] font-extrabold text-emerald-700 leading-none truncate">kg vịt (đã trừ lồng)</div>
+          <div id="stat-net-box" class="bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400">
+            <div id="stat-net-val" class="text-[13px] sm:text-[15px] font-black text-emerald-800 tabular-nums leading-tight tracking-tight">0.0</div>
+            <div id="stat-net-lbl" class="text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5">kg vịt (đã trừ lồng)</div>
           </div>
-          <div class="bg-slate-100 rounded-lg py-0.5 px-1 border border-slate-200">
-            <div id="stat-4-val" class="text-xs sm:text-sm font-black text-[#103c5c] tabular-nums leading-tight truncate">0.0</div>
-            <div id="stat-4-lbl" class="text-[8.5px] font-bold text-slate-500 leading-none truncate">Tổng cân</div>
+          <div class="bg-slate-100 rounded-lg py-1 px-1 border border-slate-300">
+            <div id="stat-4-val" class="text-[13px] sm:text-[15px] font-black text-[#103c5c] tabular-nums leading-tight tracking-tight">0.0</div>
+            <div id="stat-4-lbl" class="text-[9.5px] font-extrabold text-slate-600 leading-tight mt-0.5">Tổng cân</div>
           </div>
         </div>
 
@@ -1724,47 +1724,71 @@
       const netVal = document.getElementById('stat-net-val');
       const netLbl = document.getElementById('stat-net-lbl');
 
+      const valCls = 'text-[13px] sm:text-[15px] font-black tabular-nums leading-tight tracking-tight';
+      const lblCls = 'text-[9.5px] font-extrabold leading-tight mt-0.5';
+
       if (activeTab === 'tare') {
+        document.getElementById('stat-1-val').className = `${valCls} text-[#0c3b6a]`;
         document.getElementById('stat-1-val').textContent = `${st.totalTareCages}l • ${st.displayTareCodeCount}m`;
+        document.getElementById('stat-1-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
+        document.getElementById('stat-2-val').className = `${valCls} text-[#d84315]`;
         document.getElementById('stat-2-val').textContent = st.sampleCount;
+        document.getElementById('stat-2-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-2-lbl').textContent = trip.tareEstEnabled ? 'Mã mẫu' : 'Mã cân';
+        document.getElementById('stat-3-val').className = `${valCls} text-emerald-700`;
         document.getElementById('stat-3-val').textContent = st.avgKgPerCage.toFixed(2);
-        document.getElementById('stat-3-lbl').textContent = 'TB kg/lồng';
-        netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
-        netVal.className = 'text-[11px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        document.getElementById('stat-3-lbl').className = `${lblCls} text-slate-600`;
+        netBox.className = 'bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400';
+        netVal.className = `${valCls} text-emerald-800`;
         netVal.textContent = st.totalNetKg.toFixed(1);
-        netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
+        netLbl.className = 'text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5';
         netLbl.textContent = 'kg vịt (đã trừ lồng)';
+        document.getElementById('stat-4-val').className = `${valCls} text-[#103c5c]`;
         document.getElementById('stat-4-val').textContent = st.totalTareKg.toFixed(1);
+        document.getElementById('stat-4-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-4-lbl').textContent = 'Tổng cân lồng';
       } else if (activeTab === 'duck_y') {
+        document.getElementById('stat-1-val').className = `${valCls} text-[#0c3b6a]`;
         document.getElementById('stat-1-val').textContent = `${st.y.cages}l • ${st.y.count}m`;
+        document.getElementById('stat-1-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
+        document.getElementById('stat-2-val').className = `${valCls} text-[#d84315]`;
         document.getElementById('stat-2-val').textContent = st.y.birds;
+        document.getElementById('stat-2-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-2-lbl').textContent = 'Tổng con';
+        document.getElementById('stat-3-val').className = `${valCls} text-emerald-700`;
         document.getElementById('stat-3-val').textContent = st.avgY.toFixed(2);
-        document.getElementById('stat-3-lbl').textContent = 'TB kg/con';
-        netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
-        netVal.className = 'text-[11px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        document.getElementById('stat-3-lbl').className = `${lblCls} text-slate-600`;
+        netBox.className = 'bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400';
+        netVal.className = `${valCls} text-emerald-800`;
         netVal.textContent = st.yNetKg.toFixed(1);
-        netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
+        netLbl.className = 'text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5';
         netLbl.textContent = 'kg vịt (đã trừ lồng)';
+        document.getElementById('stat-4-val').className = `${valCls} text-[#103c5c]`;
         document.getElementById('stat-4-val').textContent = st.y.kg.toFixed(1);
+        document.getElementById('stat-4-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-4-lbl').textContent = 'Tổng cân';
       } else {
+        document.getElementById('stat-1-val').className = `${valCls} text-[#0c3b6a]`;
         document.getElementById('stat-1-val').textContent = `${st.d.cages}l • ${st.d.count}m`;
+        document.getElementById('stat-1-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-1-lbl').textContent = 'Lồng • Mã';
+        document.getElementById('stat-2-val').className = `${valCls} text-[#d84315]`;
         document.getElementById('stat-2-val').textContent = st.d.birds;
+        document.getElementById('stat-2-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-2-lbl').textContent = 'Tổng con';
+        document.getElementById('stat-3-val').className = `${valCls} text-emerald-700`;
         document.getElementById('stat-3-val').textContent = st.avgD.toFixed(2);
-        document.getElementById('stat-3-lbl').textContent = 'TB kg/con';
-        netBox.className = 'bg-emerald-50 rounded-lg py-0.5 px-1 border border-emerald-300';
-        netVal.className = 'text-[11px] sm:text-sm font-black text-emerald-800 tabular-nums leading-tight truncate';
+        document.getElementById('stat-3-lbl').className = `${lblCls} text-slate-600`;
+        netBox.className = 'bg-emerald-50 rounded-lg py-1 px-1 border border-emerald-400';
+        netVal.className = `${valCls} text-emerald-800`;
         netVal.textContent = st.dNetKg.toFixed(1);
-        netLbl.className = 'text-[8px] font-extrabold text-emerald-700 leading-none truncate';
+        netLbl.className = 'text-[9px] font-extrabold text-emerald-700 leading-tight mt-0.5';
         netLbl.textContent = 'kg vịt (đã trừ lồng)';
+        document.getElementById('stat-4-val').className = `${valCls} text-[#103c5c]`;
         document.getElementById('stat-4-val').textContent = st.d.kg.toFixed(1);
+        document.getElementById('stat-4-lbl').className = `${lblCls} text-slate-600`;
         document.getElementById('stat-4-lbl').textContent = 'Tổng cân';
       }
     }

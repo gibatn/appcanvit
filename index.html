@@ -520,4 +520,826 @@
 
     .pay-pill.active {
       background: var(--navy);
-      color: #fff
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .total-banner {
+      background: #0f2942;
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .total-big {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fde047;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SCREEN 1: GROUPS & VEHICLES -->
+    <section id="screenGroups" class="screen active">
+      <div class="topbar">
+        <div class="title-box" style="text-align:left;">
+          <div class="title-sub">QUẢN LÝ NHÓM & XE CÂN</div>
+          <div class="title-main">APP CÂN VỊT</div>
+        </div>
+        <button class="btn-save" onclick="openNewGroupModal()">+ Thêm Nhóm</button>
+      </div>
+      <div id="groupsList" class="scroll-body"></div>
+    </section>
+
+    <!-- SCREEN 2: 5-COLUMN WEIGHT LEDGER -->
+    <section id="screenLedger" class="screen">
+      <div class="topbar">
+        <button class="btn-back" onclick="requestExitLedger()">← Nhóm</button>
+        <div class="title-box">
+          <div id="ledgerSubTitle" class="title-sub">Nhóm</div>
+          <div id="ledgerMainTitle" class="title-main">Xe</div>
+        </div>
+        <div class="top-actions">
+          <button class="btn-save" onclick="manualSaveToast()">LƯU</button>
+          <button class="btn-calc" onclick="openCalcScreen()">Tính tiền</button>
+        </div>
+      </div>
+
+      <div class="cat-tabs">
+        <div id="tabCage" class="cat-tab active" onclick="switchCategory('cage')">
+          CÂN LỒNG <span id="badgeCage" class="badge-count">0l</span>
+        </div>
+        <div id="tabY" class="cat-tab" onclick="switchCategory('y')">
+          VỊT Y <span id="badgeY" class="badge-count">0c</span>
+        </div>
+        <div id="tabDat" class="cat-tab" onclick="switchCategory('dat')">
+          VỊT DẠT <span id="badgeDat" class="badge-count">0c</span>
+        </div>
+      </div>
+
+      <div id="ledgerWrap" class="ledger-wrap">
+        <div id="grid5" class="grid-5"></div>
+      </div>
+
+      <div class="bottom-panel">
+        <!-- CÂN LỒNG PRESETS: 5l, 6l, 7l, 8l -->
+        <div id="cagePresets" class="preset-bar">
+          <div class="preset-group">
+            <button class="btn-preset" data-cage="5" onclick="setCagePreset(5)">5l</button>
+            <button class="btn-preset" data-cage="6" onclick="setCagePreset(6)">6l</button>
+            <button class="btn-preset" data-cage="7" onclick="setCagePreset(7)">7l</button>
+            <button class="btn-preset" data-cage="8" onclick="setCagePreset(8)">8l</button>
+          </div>
+          <div class="custom-cage-box">
+            <span>Lồng:</span>
+            <input id="customCageInput" type="number" min="1" max="50" class="custom-cage-input" onchange="applyCustomCage()" />
+          </div>
+        </div>
+
+        <!-- VỊT Y / VỊT DẠT PRESETS -->
+        <div id="birdPresets" class="preset-bar" style="display:none;">
+          <div class="preset-group">
+            <button class="btn-preset green" data-l="1" onclick="setBirdL(1)">1 Lồng</button>
+            <button class="btn-preset green" data-l="2" onclick="setBirdL(2)">2 Lồng</button>
+            <button class="btn-preset green" data-l="3" onclick="setBirdL(3)">3 Lồng</button>
+          </div>
+          <div class="preset-group">
+            <button class="btn-preset" data-c="4" onclick="setBirdC(4)">4c</button>
+            <button class="btn-preset" data-c="5" onclick="setBirdC(5)">5c</button>
+            <input id="customBirdCInput" type="number" min="1" max="30" class="custom-cage-input" onchange="applyCustomBirdC()" />
+            <span style="font-size:11px;font-weight:700;">c/l</span>
+          </div>
+        </div>
+
+        <div id="statsRow" class="stats-row"></div>
+
+        <div class="entry-row">
+          <div class="input-wrap">
+            <span class="input-lbl">Nhập số cân (VD: 345 → 34.5)</span>
+            <input
+              id="weightInput"
+              type="text"
+              inputmode="decimal"
+              class="weight-input"
+              placeholder="Nhập kg..."
+              onkeydown="handleWeightKeydown(event)"
+            />
+          </div>
+          <button id="modeBtn" class="btn-mode" onclick="toggleAuto3Mode()">TỰ ĐỘNG<br/>3 SỐ: BẬT</button>
+          <button class="btn-enter" onclick="addWeightEntry()">NHẬP</button>
+          <button id="delBtn" class="btn-del" style="display:none;" onclick="deleteSelectedEntry()">XÓA</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: CALC & PAYMENT -->
+    <section id="screenCalc" class="screen">
+      <div class="topbar">
+        <button class="btn-back" onclick="showScreen('screenLedger')">← Sổ cân</button>
+        <div class="title-box">
+          <div class="title-sub">CHỐT CÂN & THANH TOÁN</div>
+          <div id="calcVehicleName" class="title-main">Xe</div>
+        </div>
+        <div style="width:52px;"></div>
+      </div>
+      <div id="calcBody" class="scroll-body"></div>
+    </section>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div id="modalTitle" class="modal-title">Xác nhận</div>
+      <div id="modalDesc" class="modal-desc">Bạn có chắc muốn thực hiện?</div>
+      <div id="modalExtra" style="margin-bottom:12px;"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Hủy</button>
+        <button id="modalOkBtn" class="btn-primary">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "APP_CAN_VIT_V2_STATE";
+    let auto3Digits = true;
+    let activeCategory = "cage";
+    let selectedEntryId = null;
+    let currentGroupId = null;
+    let currentVehicleId = null;
+    let modalCallback = null;
+
+    let state = loadState();
+
+    function defaultState() {
+      return {
+        groups: [
+          {
+            id: "g_" + Date.now(),
+            name: "Nhóm Cân #1",
+            vehicles: [
+              {
+                id: "v_" + (Date.now() + 1),
+                name: "Xe Vịt #1",
+                cagePreset: 5,
+                birdL: 2,
+                birdC: 4,
+                priceCage: 0,
+                priceY: 0,
+                priceDat: 0,
+                payType: "cash", // cash | transfer | split
+                cashPaid: 0,
+                entries: { cage: [], y: [], dat: [] }
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.groups) && parsed.groups.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return defaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function manualSaveToast() {
+      saveState();
+      showToast("Đã lưu dữ liệu vào máy!");
+    }
+
+    function showToast(msg) {
+      const old = document.getElementById("miniToast");
+      if (old) old.remove();
+      const div = document.createElement("div");
+      div.id = "miniToast";
+      div.textContent = msg;
+      div.style.cssText =
+        "position:fixed;top:54px;left:50%;transform:translateX(-50%);background:#0f2942;color:#fff;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;z-index:1200;";
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 1500);
+    }
+
+    /* VIEWPORT FIX FOR MOBILE KEYBOARD */
+    function syncViewportHeight() {
+      const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty("--app-h", vh + "px");
+      const wrap = document.getElementById("ledgerWrap");
+      if (wrap) wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    window.addEventListener("resize", syncViewportHeight);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportHeight);
+      window.visualViewport.addEventListener("scroll", syncViewportHeight);
+    }
+    syncViewportHeight();
+
+    /* BACK / EXIT GUARD */
+    function pushGuardHistory() {
+      try {
+        history.pushState({ appCanVitGuard: true }, "");
+      } catch (e) {}
+    }
+
+    window.addEventListener("popstate", function () {
+      const ledgerActive = document.getElementById("screenLedger").classList.contains("active");
+      const calcActive = document.getElementById("screenCalc").classList.contains("active");
+      pushGuardHistory();
+      if (calcActive) {
+        showScreen("screenLedger");
+      } else if (ledgerActive) {
+        requestExitLedger();
+      } else {
+        openConfirmModal(
+          "Thoát khỏi App Cân Vịt?",
+          "Dữ liệu đã lưu tự động trên máy. Bạn có muốn thoát không?",
+          "",
+          () => {
+            try { window.close(); } catch (e) {}
+          }
+        );
+      }
+    });
+
+    function requestExitLedger() {
+      openConfirmModal(
+        "Quay về danh sách Nhóm?",
+        "Bạn đang ở sổ cân của xe. Xác nhận quay về danh sách Nhóm?",
+        "",
+        () => {
+          selectedEntryId = null;
+          showScreen("screenGroups");
+        }
+      );
+    }
+
+    /* SCREEN NAVIGATION */
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (id === "screenGroups") renderGroups();
+      if (id === "screenLedger") renderLedger();
+      syncViewportHeight();
+    }
+
+    function getCurrentGroup() {
+      return state.groups.find((g) => g.id === currentGroupId) || state.groups[0];
+    }
+
+    function getCurrentVehicle() {
+      const g = getCurrentGroup();
+      return g.vehicles.find((v) => v.id === currentVehicleId) || g.vehicles[0];
+    }
+
+    function getVehicleTotals(v) {
+      const cageList = v.entries.cage || [];
+      const yList = v.entries.y || [];
+      const datList = v.entries.dat || [];
+
+      const cageKg = cageList.reduce((acc, item) => acc + Number(item.kg || 0), 0);
+      const cageCount = cageList.reduce((acc, item) => acc + Number(item.cages || v.cagePreset || 5), 0);
+
+      const yKg = yList.reduce((acc, item) => acc + Number(item.kg || 0), 0);
+      const yBirds = yList.reduce((acc, item) => acc + Number(item.birds || v.birdL * v.birdC), 0);
+
+      const datKg = datList.reduce((acc, item) => acc + Number(item.kg || 0), 0);
+      const datBirds = datList.reduce((acc, item) => acc + Number(item.birds || v.birdL * v.birdC), 0);
+
+      const totalBirds = yBirds + datBirds;
+      const totalKg = cageKg + yKg + datKg;
+      const avgKg = totalBirds > 0 ? totalKg / totalBirds : 0;
+
+      const amountCage = cageKg * Number(v.priceCage || 0);
+      const amountY = yKg * Number(v.priceY || 0);
+      const amountDat = datKg * Number(v.priceDat || 0);
+      const totalAmount = amountCage + amountY + amountDat;
+
+      let cashAmt = 0;
+      let transferAmt = 0;
+      if (v.payType === "cash") {
+        cashAmt = totalAmount;
+      } else if (v.payType === "transfer") {
+        transferAmt = totalAmount;
+      } else {
+        cashAmt = Math.min(totalAmount, Math.max(0, Number(v.cashPaid || 0)));
+        transferAmt = Math.max(0, totalAmount - cashAmt);
+      }
+
+      return {
+        cageKg, cageCount, yKg, yBirds, datKg, datBirds,
+        totalBirds, totalKg, avgKg,
+        amountCage, amountY, amountDat, totalAmount,
+        cashAmt, transferAmt
+      };
+    }
+
+    /* RENDER GROUPS */
+    function renderGroups() {
+      const wrap = document.getElementById("groupsList");
+      wrap.innerHTML = "";
+      state.groups.forEach((g) => {
+        const gTotals = g.vehicles.reduce(
+          (acc, v) => {
+            const t = getVehicleTotals(v);
+            acc.kg += t.totalKg;
+            acc.birds += t.totalBirds;
+            acc.amount += t.totalAmount;
+            acc.cash += t.cashAmt;
+            acc.transfer += t.transferAmt;
+            return acc;
+          },
+          { kg: 0, birds: 0, amount: 0, cash: 0, transfer: 0 }
+        );
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="group-header-row">
+            <div class="group-title">${escapeHtml(g.name)}</div>
+            <button class="btn-secondary" onclick="openNewVehicleModal('${g.id}')">+ Thêm Xe</button>
+          </div>
+          <div class="group-summary">
+            Tổng: <b>${gTotals.kg.toFixed(1)} kg</b> • <b>${gTotals.birds} con</b> • <b>${fmtMoney(gTotals.amount)}đ</b><br/>
+            Tiền mặt: <b>${fmtMoney(gTotals.cash)}đ</b> | CK: <b>${fmtMoney(gTotals.transfer)}đ</b>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${g.vehicles.map((v) => {
+              const t = getVehicleTotals(v);
+              return `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;background:#f8fafc;cursor:pointer;" onclick="openVehicle('${g.id}','${v.id}')">
+                  <div>
+                    <div style="font-weight:800;font-size:14px;">${escapeHtml(v.name)}</div>
+                    <div style="font-size:11px;color:var(--muted);">
+                      ${t.totalKg.toFixed(1)} kg • ${t.totalBirds} con • TB ${t.avgKg.toFixed(2)} kg/con
+                    </div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-weight:900;color:var(--red);font-size:13px;">${fmtMoney(t.totalAmount)}đ</div>
+                    <div style="font-size:10px;color:var(--muted);">Mở sổ cân →</div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
+    }
+
+    function openVehicle(groupId, vehicleId) {
+      currentGroupId = groupId;
+      currentVehicleId = vehicleId;
+      selectedEntryId = null;
+      const v = getCurrentVehicle();
+      if (!v.cagePreset) v.cagePreset = 5;
+      if (!v.birdL) v.birdL = 2;
+      if (!v.birdC) v.birdC = 4;
+      pushGuardHistory();
+      showScreen("screenLedger");
+    }
+
+    /* RENDER LEDGER */
+    function switchCategory(cat) {
+      activeCategory = cat;
+      selectedEntryId = null;
+      renderLedger();
+    }
+
+    function setCagePreset(num) {
+      const v = getCurrentVehicle();
+      v.cagePreset = num;
+      document.getElementById("customCageInput").value = num;
+      saveState();
+      renderLedger();
+    }
+
+    function applyCustomCage() {
+      const val = parseInt(document.getElementById("customCageInput").value, 10);
+      if (!val || val < 1) return;
+      const v = getCurrentVehicle();
+      v.cagePreset = val;
+      saveState();
+      renderLedger();
+    }
+
+    function setBirdL(l) {
+      const v = getCurrentVehicle();
+      v.birdL = l;
+      saveState();
+      renderLedger();
+    }
+
+    function setBirdC(c) {
+      const v = getCurrentVehicle();
+      v.birdC = c;
+      document.getElementById("customBirdCInput").value = c;
+      saveState();
+      renderLedger();
+    }
+
+    function applyCustomBirdC() {
+      const val = parseInt(document.getElementById("customBirdCInput").value, 10);
+      if (!val || val < 1) return;
+      const v = getCurrentVehicle();
+      v.birdC = val;
+      saveState();
+      renderLedger();
+    }
+
+    function toggleAuto3Mode() {
+      auto3Digits = !auto3Digits;
+      const btn = document.getElementById("modeBtn");
+      btn.innerHTML = auto3Digits ? "TỰ ĐỘNG<br/>3 SỐ: BẬT" : "TỰ ĐỘNG<br/>3 SỐ: TẮT";
+    }
+
+    function parseWeightInput(rawStr) {
+      const clean = String(rawStr || "").replace(",", ".").trim();
+      if (!clean) return NaN;
+      if (!clean.includes(".") && auto3Digits && /^\d{3}$/.test(clean)) {
+        return parseInt(clean, 10) / 10;
+      }
+      return parseFloat(clean);
+    }
+
+    function handleWeightKeydown(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addWeightEntry();
+      }
+    }
+
+    function addWeightEntry() {
+      const input = document.getElementById("weightInput");
+      const kg = parseWeightInput(input.value);
+      if (isNaN(kg) || kg <= 0) return;
+
+      const v = getCurrentVehicle();
+      if (!v.entries[activeCategory]) v.entries[activeCategory] = [];
+
+      const entry = {
+        id: "e_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        kg: Number(kg.toFixed(2)),
+        cages: activeCategory === "cage" ? Number(v.cagePreset || 5) : 0,
+        birds: activeCategory !== "cage" ? Number((v.birdL || 2) * (v.birdC || 4)) : 0
+      };
+
+      v.entries[activeCategory].push(entry);
+      selectedEntryId = null;
+      input.value = "";
+      saveState();
+      renderLedger();
+      input.focus();
+    }
+
+    function selectEntry(id) {
+      selectedEntryId = selectedEntryId === id ? null : id;
+      renderLedger();
+    }
+
+    function deleteSelectedEntry() {
+      if (!selectedEntryId) return;
+      const v = getCurrentVehicle();
+      v.entries[activeCategory] = (v.entries[activeCategory] || []).filter((item) => item.id !== selectedEntryId);
+      selectedEntryId = null;
+      saveState();
+      renderLedger();
+    }
+
+    function renderLedger() {
+      const g = getCurrentGroup();
+      const v = getCurrentVehicle();
+      const t = getVehicleTotals(v);
+
+      document.getElementById("ledgerSubTitle").textContent = g.name;
+      document.getElementById("ledgerMainTitle").textContent = v.name;
+
+      document.getElementById("tabCage").classList.toggle("active", activeCategory === "cage");
+      document.getElementById("tabY").classList.toggle("active", activeCategory === "y");
+      document.getElementById("tabDat").classList.toggle("active", activeCategory === "dat");
+
+      document.getElementById("badgeCage").textContent = t.cageCount + "l";
+      document.getElementById("badgeY").textContent = t.yBirds + "c";
+      document.getElementById("badgeDat").textContent = t.datBirds + "c";
+
+      document.getElementById("cagePresets").style.display = activeCategory === "cage" ? "flex" : "none";
+      document.getElementById("birdPresets").style.display = activeCategory !== "cage" ? "flex" : "none";
+
+      // Highlight 5l, 6l, 7l, 8l
+      document.querySelectorAll("#cagePresets .btn-preset").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.cage) === Number(v.cagePreset));
+      });
+      document.getElementById("customCageInput").value = v.cagePreset;
+
+      // Highlight bird L & C
+      document.querySelectorAll("#birdPresets .btn-preset[data-l]").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.l) === Number(v.birdL));
+      });
+      document.querySelectorAll("#birdPresets .btn-preset[data-c]").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.dataset.c) === Number(v.birdC));
+      });
+      document.getElementById("customBirdCInput").value = v.birdC;
+
+      // Stats bar
+      const statsRow = document.getElementById("statsRow");
+      if (activeCategory === "cage") {
+        statsRow.innerHTML = `
+          <div class="stat-box"><div class="stat-val">${t.cageCount}l</div><div class="stat-lbl">Tổng lồng</div></div>
+          <div class="stat-box"><div class="stat-val">${t.cageKg.toFixed(1)}</div><div class="stat-lbl">Kg lồng</div></div>
+          <div class="stat-box"><div class="stat-val">${t.totalBirds}</div><div class="stat-lbl">Tổng con Y+Dạt</div></div>
+          <div class="stat-box"><div class="stat-val">${t.avgKg.toFixed(2)}</div><div class="stat-lbl">TB kg/con</div></div>
+        `;
+      } else {
+        const curList = v.entries[activeCategory] || [];
+        const curKg = curList.reduce((s, x) => s + Number(x.kg || 0), 0);
+        const curBirds = curList.reduce((s, x) => s + Number(x.birds || 0), 0);
+        const curAvg = curBirds > 0 ? (curKg / curBirds).toFixed(2) : "0.00";
+        statsRow.innerHTML = `
+          <div class="stat-box"><div class="stat-val">${curBirds}</div><div class="stat-lbl">Số con</div></div>
+          <div class="stat-box"><div class="stat-val">${curKg.toFixed(1)}</div><div class="stat-lbl">Tổng kg</div></div>
+          <div class="stat-box"><div class="stat-val">${curAvg}</div><div class="stat-lbl">TB kg/con</div></div>
+          <div class="stat-box"><div class="stat-val">${t.totalKg.toFixed(1)}</div><div class="stat-lbl">Tổng kg xe</div></div>
+        `;
+      }
+
+      document.getElementById("delBtn").style.display = selectedEntryId ? "inline-block" : "none";
+
+      // 5-column grid (5 rows per column)
+      const items = v.entries[activeCategory] || [];
+      const rowsPerCol = 5;
+      const totalCols = Math.max(5, Math.ceil(items.length / rowsPerCol));
+      const grid = document.getElementById("grid5");
+      grid.innerHTML = "";
+
+      for (let c = 0; c < totalCols; c++) {
+        const slice = items.slice(c * rowsPerCol, c * rowsPerCol + rowsPerCol);
+        const colKg = slice.reduce((s, it) => s + Number(it.kg || 0), 0);
+        const colUnit = activeCategory === "cage"
+          ? slice.reduce((s, it) => s + Number(it.cages || 0), 0) + "l"
+          : slice.reduce((s, it) => s + Number(it.birds || 0), 0) + "c";
+
+        const colDiv = document.createElement("div");
+        colDiv.className = "col-card";
+        colDiv.innerHTML = `
+          <div class="col-head"><span>#${c + 1}</span><span>${colUnit}</span></div>
+          <div class="col-rows">
+            ${slice.map((it) => {
+              const isSel = it.id === selectedEntryId;
+              const meta = activeCategory === "cage" ? `${it.cages}l` : `${it.birds}c`;
+              return `
+                <div class="row-item ${isSel ? "selected" : ""}" onclick="selectEntry('${it.id}')">
+                  <span>${Number(it.kg).toFixed(1)}</span>
+                  <span class="row-sub">${meta}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="col-foot">
+            <div class="col-sum">${colKg.toFixed(1)}</div>
+            <div class="col-subsum">${colUnit}</div>
+          </div>
+        `;
+        grid.appendChild(colDiv);
+      }
+
+      const wrap = document.getElementById("ledgerWrap");
+      wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    /* SCREEN 3: CALC & SPLIT PAYMENT */
+    function openCalcScreen() {
+      pushGuardHistory();
+      showScreen("screenCalc");
+      renderCalc();
+    }
+
+    function renderCalc() {
+      const v = getCurrentVehicle();
+      const t = getVehicleTotals(v);
+      document.getElementById("calcVehicleName").textContent = v.name;
+
+      const body = document.getElementById("calcBody");
+      body.innerHTML = `
+        <div class="card">
+          <div style="font-weight:900;margin-bottom:6px;">Tổng hợp số cân</div>
+          <div style="font-size:13px;line-height:1.6;">
+            • Cân lồng: <b>${t.cageKg.toFixed(1)} kg</b> (${t.cageCount} lồng)<br/>
+            • Vịt Y: <b>${t.yKg.toFixed(1)} kg</b> (${t.yBirds} con)<br/>
+            • Vịt Dạt: <b>${t.datKg.toFixed(1)} kg</b> (${t.datBirds} con)<br/>
+            • Tổng cộng xe: <b>${t.totalKg.toFixed(1)} kg</b> • <b>${t.totalBirds} con</b> • TB <b>${t.avgKg.toFixed(2)} kg/con</b>
+          </div>
+          <div class="form-grid">
+            <div class="field-box">
+              <label>Giá Cân Lồng (đ/kg)</label>
+              <input type="number" value="${v.priceCage || 0}" onchange="updatePrice('priceCage', this.value)" />
+            </div>
+            <div class="field-box">
+              <label>Giá Vịt Y (đ/kg)</label>
+              <input type="number" value="${v.priceY || 0}" onchange="updatePrice('priceY', this.value)" />
+            </div>
+            <div class="field-box">
+              <label>Giá Vịt Dạt (đ/kg)</label>
+              <input type="number" value="${v.priceDat || 0}" onchange="updatePrice('priceDat', this.value)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:900;">Hình thức thanh toán</div>
+          <div class="pay-pills">
+            <button class="pay-pill ${v.payType === "cash" ? "active" : ""}" onclick="setPayType('cash')">100% Tiền mặt</button>
+            <button class="pay-pill ${v.payType === "transfer" ? "active" : ""}" onclick="setPayType('transfer')">100% Chuyển khoản</button>
+            <button class="pay-pill ${v.payType === "split" ? "active" : ""}" onclick="setPayType('split')">Chia 2 phần</button>
+          </div>
+          ${v.payType === "split" ? `
+            <div class="field-box" style="margin-bottom:8px;">
+              <label>Số tiền mặt nhận (đ)</label>
+              <input type="number" value="${v.cashPaid || 0}" onchange="updateCashPaid(this.value)" />
+            </div>
+          ` : ""}
+          <div class="total-banner">
+            <div>Tổng thành tiền: <span class="total-big">${fmtMoney(t.totalAmount)}đ</span></div>
+            <div>Tiền mặt: <b>${fmtMoney(t.cashAmt)}đ</b> • Chuyển khoản: <b>${fmtMoney(t.transferAmt)}đ</b></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updatePrice(key, val) {
+      const v = getCurrentVehicle();
+      v[key] = Math.max(0, Number(val || 0));
+      saveState();
+      renderCalc();
+    }
+
+    function setPayType(type) {
+      const v = getCurrentVehicle();
+      v.payType = type;
+      saveState();
+      renderCalc();
+    }
+
+    function updateCashPaid(val) {
+      const v = getCurrentVehicle();
+      v.cashPaid = Math.max(0, Number(val || 0));
+      saveState();
+      renderCalc();
+    }
+
+    /* MODAL HELPERS */
+    function openConfirmModal(title, desc, extraHtml, onOk) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalDesc").textContent = desc;
+      document.getElementById("modalExtra").innerHTML = extraHtml || "";
+      modalCallback = onOk;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("confirmModal").classList.remove("open");
+      modalCallback = null;
+    }
+
+    document.getElementById("modalOkBtn").addEventListener("click", function () {
+      const cb = modalCallback;
+      closeModal();
+      if (typeof cb === "function") cb();
+    });
+
+    function openNewGroupModal() {
+      openConfirmModal(
+        "Thêm Nhóm mới",
+        "Nhập tên nhóm cân:",
+        `<input id="newGroupNameInput" type="text" value="Nhóm Cân #${state.groups.length + 1}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;" />`,
+        () => {
+          const name = (document.getElementById("newGroupNameInput").value || "").trim() || `Nhóm Cân #${state.groups.length + 1}`;
+          state.groups.push({
+            id: "g_" + Date.now(),
+            name,
+            vehicles: [
+              {
+                id: "v_" + (Date.now() + 1),
+                name: "Xe Vịt #1",
+                cagePreset: 5,
+                birdL: 2,
+                birdC: 4,
+                priceCage: 0,
+                priceY: 0,
+                priceDat: 0,
+                payType: "cash",
+                cashPaid: 0,
+                entries: { cage: [], y: [], dat: [] }
+              }
+            ]
+          });
+          saveState();
+          renderGroups();
+        }
+      );
+    }
+
+    function openNewVehicleModal(groupId) {
+      const g = state.groups.find((x) => x.id === groupId);
+      if (!g) return;
+      openConfirmModal(
+        "Thêm Xe vào " + g.name,
+        "Nhập tên xe:",
+        `<input id="newVehNameInput" type="text" value="Xe Vịt #${g.vehicles.length + 1}" style="width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-weight:700;" />`,
+        () => {
+          const name = (document.getElementById("newVehNameInput").value || "").trim() || `Xe Vịt #${g.vehicles.length + 1}`;
+          g.vehicles.push({
+            id: "v_" + Date.now(),
+            name,
+            cagePreset: 5,
+            birdL: 2,
+            birdC: 4,
+            priceCage: 0,
+            priceY: 0,
+            priceDat: 0,
+            payType: "cash",
+            cashPaid: 0,
+            entries: { cage: [], y: [], dat: [] }
+          });
+          saveState();
+          renderGroups();
+        }
+      );
+    }
+
+    function fmtMoney(num) {
+      return Math.round(Number(num || 0)).toLocaleString("vi-VN");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    pushGuardHistory();
+    renderGroups();
+  </script>
+</body>
+</html>

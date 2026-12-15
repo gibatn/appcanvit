@@ -426,10 +426,10 @@
       </div>
 
       <div class="bg-blue-50/70 rounded-2xl p-3 border border-blue-200 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-[#103c5c]">VỊT Y</span>
-          <span class="text-[11px] font-extrabold text-slate-700 tabular-nums">
-            <span id="sum-y-cages">0</span> lồng • <span id="sum-y-birds">0</span> con • TB <span id="sum-y-avg">0.00</span> kg/con
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-black text-[#103c5c] shrink-0">VỊT Y</span>
+          <span class="text-[10.5px] font-extrabold text-slate-700 tabular-nums text-right">
+            <span id="sum-y-cages">0</span> lồng • <span id="sum-y-birds">0</span> con • TB <span id="sum-y-avg">0.00</span> kg/con • <span id="sum-y-per-bird">0 đ/con</span>
           </span>
         </div>
         <div class="flex items-center justify-between text-xs text-slate-700">
@@ -446,10 +446,10 @@
       </div>
 
       <div class="bg-amber-50/70 rounded-2xl p-3 border border-amber-200 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-amber-900">VỊT DẠT</span>
-          <span class="text-[11px] font-extrabold text-slate-700 tabular-nums">
-            <span id="sum-d-cages">0</span> lồng • <span id="sum-d-birds">0</span> con • TB <span id="sum-d-avg">0.00</span> kg/con
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-black text-amber-900 shrink-0">VỊT DẠT</span>
+          <span class="text-[10.5px] font-extrabold text-slate-700 tabular-nums text-right">
+            <span id="sum-d-cages">0</span> lồng • <span id="sum-d-birds">0</span> con • TB <span id="sum-d-avg">0.00</span> kg/con • <span id="sum-d-per-bird">0 đ/con</span>
           </span>
         </div>
         <div class="flex items-center justify-between text-xs text-slate-700">
@@ -1524,6 +1524,8 @@
       const moneyD = Math.round(dNetKg * effectivePriceD);
       const totalMoney = moneyY + moneyD;
       const avgPricePerBird = totalDuckBirds > 0 ? Math.round(totalMoney / totalDuckBirds) : 0;
+      const avgPriceY = y.birds > 0 ? Math.round(moneyY / y.birds) : 0;
+      const avgPriceD = d.birds > 0 ? Math.round(moneyD / d.birds) : 0;
 
       const payMode = trip.payMode || 'cash';
       const payAnchor = trip.payAnchor || 'cash';
@@ -1559,7 +1561,7 @@
         sampleTareKg, sampleTareCages, sampleCount, displayTareCodeCount,
         avgKgPerCage, estTotalCages, totalTareCages, totalTareKg,
         deductedTareCages, deductedTareKg, isExcessCages, excessCages,
-        y, d, yNetKg, dNetKg, avgY, avgD,
+        y, d, yNetKg, dNetKg, avgY, avgD, avgPriceY, avgPriceD,
         priceY, priceD: effectivePriceD, moneyY, moneyD,
         totalDuckCages, totalDuckGrossKg, totalDuckBirds, totalNetKg, avgTotal, avgPricePerBird,
         totalMoney, cashAmount, bankAmount, payOverAmount
@@ -2436,12 +2438,14 @@
       document.getElementById('sum-y-cages').textContent = st.y.cages;
       document.getElementById('sum-y-birds').textContent = st.y.birds;
       document.getElementById('sum-y-avg').textContent = st.avgY.toFixed(2);
+      document.getElementById('sum-y-per-bird').textContent = formatMoney(st.avgPriceY) + ' đ/con';
       document.getElementById('sum-y-net').textContent = st.yNetKg.toFixed(1) + ' kg';
       document.getElementById('sum-y-money').textContent = formatMoney(st.moneyY) + ' đ';
 
       document.getElementById('sum-d-cages').textContent = st.d.cages;
       document.getElementById('sum-d-birds').textContent = st.d.birds;
       document.getElementById('sum-d-avg').textContent = st.avgD.toFixed(2);
+      document.getElementById('sum-d-per-bird').textContent = formatMoney(st.avgPriceD) + ' đ/con';
       document.getElementById('sum-d-net').textContent = st.dNetKg.toFixed(1) + ' kg';
       document.getElementById('sum-d-money').textContent = formatMoney(st.moneyD) + ' đ';
 

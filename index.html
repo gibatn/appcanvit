@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>App Cân Vịt - Sổ Cân 5 Cột</title>
+  <title>App Cân Vịt V9 - Sổ Cân 5 Cột</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -338,7 +338,7 @@
             <button type="button" class="numpad-key" onclick="numpadPressDigit('7')">7</button>
             <button type="button" class="numpad-key" onclick="numpadPressDigit('8')">8</button>
             <button type="button" class="numpad-key" onclick="numpadPressDigit('9')">9</button>
-            <button type="button" class="numpad-key numpad-key-fn" onclick="numpadPressDot()">.</button>
+            <button type="button" class="numpad-key numpad-key-fn" onclick="numpadClear()">C</button>
             <button type="button" class="numpad-key" onclick="numpadPressDigit('0')">0</button>
             <button type="button" class="numpad-key numpad-key-fn" onclick="numpadBackspace()">⌫</button>
           </div>
@@ -1480,19 +1480,6 @@
       handleMainWeightInput(inp);
     }
 
-    function numpadPressDot() {
-      openWebNumpad();
-      const inp = document.getElementById('main-weight-input');
-      if (!inp) return;
-      if (inp.value.includes('.')) return;
-      if (!inp.value) {
-        inp.value = '0.';
-      } else {
-        inp.value += '.';
-      }
-      handleMainWeightInput(inp);
-    }
-
     function numpadBackspace() {
       openWebNumpad();
       const inp = document.getElementById('main-weight-input');
@@ -1516,26 +1503,26 @@
         renderWeighScreen();
       }
 
-      let val = inputEl.value.replace(/,/g, '.').replace(/[^0-9.]/g, '');
-      const parts = val.split('.');
-      if (parts.length > 2) {
-        val = parts[0] + '.' + parts.slice(1).join('');
-      }
+      const val = (inputEl.value || '').replace(/\D/g, '').slice(0, 3);
       inputEl.value = val;
 
       const inputLbl = document.getElementById('ui-input-label');
       if (inputLbl) {
-        if (state.auto3Digits && !val.includes('.') && /^\d{1,2}$/.test(val)) {
+        if (/^\d{1,2}$/.test(val)) {
           const base = parseInt(val, 10);
-          const minKg = (base * 10 / 10).toFixed(1);
-          const maxKg = ((base * 10 + 9) / 10).toFixed(1);
-          inputLbl.textContent = `Đang gõ "${val}" → thêm 1 số tự lưu ${minKg}–${maxKg} kg`;
+          if (val.length === 1) {
+            inputLbl.textContent = `Đang gõ "${val}" → gõ thêm 2 số nữa (VD: ${val}45 → ${val}4.5 kg)`;
+          } else {
+            const minKg = (base * 10 / 10).toFixed(1);
+            const maxKg = ((base * 10 + 9) / 10).toFixed(1);
+            inputLbl.textContent = `Đang gõ "${val}" → thêm 1 số tự lưu ${minKg}–${maxKg} kg`;
+          }
         } else {
-          inputLbl.textContent = trip && trip.isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân';
+          inputLbl.textContent = trip && trip.isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân (3 số = kg,1 số lẻ)';
         }
       }
 
-      if (state.auto3Digits && !val.includes('.') && /^\d{3}$/.test(val)) {
+      if (/^\d{3}$/.test(val)) {
         const num = parseInt(val, 10);
         if (num > 0) {
           const weight = Math.round((num / 10) * 10) / 10;
@@ -1553,14 +1540,14 @@
         renderWeighScreen();
       }
       const inp = document.getElementById('main-weight-input');
-      const raw = inp.value.replace(/,/g, '.').trim();
+      const raw = (inp.value || '').replace(/\D/g, '').trim();
       if (!raw) {
         openWebNumpad();
         return;
       }
 
       let weight = 0;
-      if (state.auto3Digits && !raw.includes('.') && /^\d{3}$/.test(raw)) {
+      if (/^\d{3}$/.test(raw)) {
         weight = Math.round((parseInt(raw, 10) / 10) * 10) / 10;
       } else {
         const parsed = parseFloat(raw);
@@ -1571,7 +1558,8 @@
 
       if (weight <= 0 || weight > 9999.9) {
         showToast('Số cân không hợp lệ');
-        inp.select();
+        inp.value = '';
+        openWebNumpad();
         return;
       }
 

@@ -210,7 +210,9 @@
         <div id="main-input-box" class="flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden">
           <div class="flex-1 min-w-0 px-2.5 py-1 flex flex-col justify-center">
             <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none truncate">Nhập số cân</span>
-            <input id="main-weight-input" type="text" inputmode="decimal" autocomplete="off"
+            <input id="main-weight-input" type="text" inputmode="decimal"
+              autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false"
+              enterkeyhint="done" data-form-type="other"
               placeholder="VD: 345 → 34.5"
               onfocus="guardFocus(this)"
               oninput="handleMainWeightInput(this)"
@@ -647,10 +649,13 @@
         const h = Math.round(vv.height);
         const topOffset = Math.max(0, Math.round(vv.offsetTop || 0));
         bodyEl.style.height = h + 'px';
-        bodyEl.style.transform = topOffset > 0 ? `translateY(${topOffset}px)` : '';
+        bodyEl.style.maxHeight = h + 'px';
+        bodyEl.style.transform = topOffset > 0 ? `translateY(${topOffset}px)` : 'translateY(0px)';
       } else {
-        bodyEl.style.height = window.innerHeight + 'px';
-        bodyEl.style.transform = '';
+        const h = window.innerHeight;
+        bodyEl.style.height = h + 'px';
+        bodyEl.style.maxHeight = h + 'px';
+        bodyEl.style.transform = 'translateY(0px)';
       }
     }
 

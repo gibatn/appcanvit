@@ -311,25 +311,19 @@
 
         <div id="main-input-box" class="flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden">
           <div class="flex-1 min-w-0 px-2 py-0.5 flex flex-col justify-center">
-            <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none truncate">Nhập số cân</span>
+            <span id="ui-input-label" class="text-[9px] font-extrabold text-[#103c5c] leading-none truncate">Nhập số cân (3 số = kg, 1 số lẻ)</span>
             <input id="main-weight-input" type="text" readonly
               name="weigh_val_no_autofill"
               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
               data-form-type="other" data-lpignore="true" data-1p-ignore="true"
-              placeholder="Gõ 3 số (VD: 345)"
+              placeholder="VD: 345 → 34.5"
               onclick="openWebNumpad()"
               onfocus="openWebNumpad()"
               class="w-full min-w-0 text-xl sm:text-2xl font-black text-slate-900 tabular-nums leading-tight focus:outline-none bg-transparent cursor-pointer">
           </div>
 
-          <button type="button" id="btn-auto3" onclick="toggleAuto3()"
-            class="px-2 text-[9px] font-black uppercase border-l border-slate-200 bg-emerald-50 text-emerald-700 flex flex-col items-center justify-center leading-tight shrink-0">
-            <span>Tự động</span>
-            <span>3 số: BẬT</span>
-          </button>
-
           <button type="button" onclick="submitManualWeight()"
-            class="px-3 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
+            class="px-3.5 bg-[#103c5c] text-white font-black text-xs sm:text-sm shrink-0 active:bg-[#0b2c44]">
             NHẬP
           </button>
         </div>
@@ -537,36 +531,6 @@
     </div>
   </div>
 
-  <div id="modal-welcome-name" hidden
-    class="fixed inset-0 z-50 bg-[#103c5c]/90 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-xs p-5 space-y-3 border-2 border-amber-400">
-      <div class="text-center space-y-1">
-        <div class="text-3xl">👋</div>
-        <h3 id="welcome-modal-title" class="text-lg font-black text-[#103c5c]">Đặt tên sổ cân offline</h3>
-        <p id="welcome-modal-desc" class="text-xs text-slate-600 leading-relaxed">
-          Lưu hoàn toàn trên máy của bạn, không dùng bảng tính online.
-        </p>
-      </div>
-
-      <div class="space-y-2">
-        <div>
-          <label for="input-welcome-name" class="block text-[11px] font-extrabold text-slate-600 mb-1">Tên sổ / Tên của bạn</label>
-          <input id="input-welcome-name" type="text" placeholder="VD: Bảo, Anh Hai, Nam..."
-            oninput="clearWelcomeError()"
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmWelcomeName(); }"
-            class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-black text-base text-center text-slate-900 focus:outline-none">
-        </div>
-      </div>
-
-      <p id="welcome-name-error" hidden class="text-xs font-black text-red-600 bg-red-50 border border-red-300 rounded-xl px-3 py-2 text-center leading-snug"></p>
-
-      <button type="button" id="btn-welcome-submit" onclick="confirmWelcomeName()"
-        class="w-full py-3 rounded-xl bg-amber-400 text-slate-950 font-black text-sm active:bg-amber-500">
-        LƯU TÊN & BẮT ĐẦU CÂN
-      </button>
-    </div>
-  </div>
-
   <div id="modal-batch" hidden onclick="if(event.target===this) closeModal('modal-batch')"
     class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3">
@@ -675,13 +639,10 @@
 
   <script>
     const STORAGE_KEY = 'app_can_vit_offline_v1';
-    const LOCKED_NAME_KEY = 'app_can_vit_locked_owner_name_v1';
     const TARE_PRESETS = [5, 6, 7, 8];
 
     let state = {
       activeTripId: null,
-      auto3Digits: true,
-      deviceName: '',
       batches: [],
       trips: []
     };
@@ -790,17 +751,6 @@
     function normalizeAndHydrateState(parsed) {
       if (!parsed || !Array.isArray(parsed.batches)) return false;
       state.activeTripId = parsed.activeTripId || null;
-      state.auto3Digits = typeof parsed.auto3Digits === 'boolean' ? parsed.auto3Digits : true;
-      const incomingName = (typeof parsed.deviceName === 'string' && parsed.deviceName.trim())
-        ? parsed.deviceName.trim()
-        : '';
-      if (state.deviceName && state.deviceName.trim()) {
-        state.deviceName = state.deviceName.trim();
-      } else if (incomingName) {
-        state.deviceName = incomingName;
-      } else {
-        state.deviceName = '';
-      }
       state.batches = parsed.batches;
       state.trips = Array.isArray(parsed.trips) ? parsed.trips : [];
       return true;
@@ -820,59 +770,10 @@
         if (!['cash', 'bank'].includes(t.payAnchor)) t.payAnchor = 'cash';
         if (typeof t.payAmount !== 'number') t.payAmount = 0;
       });
-      syncDeviceInputsUI();
-    }
-
-    function ensureOwnerNamePrompt() {
-      const modal = document.getElementById('modal-welcome-name');
-      if (!modal) return;
-      if (!state.deviceName || !state.deviceName.trim()) {
-        modal.hidden = false;
-        setTimeout(() => {
-          const inp = document.getElementById('input-welcome-name');
-          if (inp) inp.focus();
-        }, 60);
-      } else {
-        modal.hidden = true;
-      }
-    }
-
-    function clearWelcomeError() {
-      const e = document.getElementById('welcome-name-error');
-      if (e) {
-        e.hidden = true;
-        e.textContent = '';
-      }
-    }
-
-    function confirmWelcomeName() {
-      const inp = document.getElementById('input-welcome-name');
-      const errEl = document.getElementById('welcome-name-error');
-      const name = (inp ? inp.value : '').trim();
-      if (!name) {
-        if (errEl) {
-          errEl.textContent = 'Vui lòng nhập tên sổ';
-          errEl.hidden = false;
-        }
-        showToast('Vui lòng nhập tên sổ');
-        if (inp) inp.focus();
-        return;
-      }
-      state.deviceName = name;
-      saveState();
-      flushIndexedDbNow();
-      syncDeviceInputsUI();
-      document.getElementById('modal-welcome-name').hidden = true;
-      renderHomeScreen();
-      showToast(`Đã lưu sổ "${name}" trên máy`);
     }
 
     function loadState() {
       let loadedFromLocal = false;
-      try {
-        const preLocked = (localStorage.getItem(LOCKED_NAME_KEY) || '').trim();
-        if (preLocked) state.deviceName = preLocked;
-      } catch (e) {}
 
       try {
         const raw = localStorage.getItem(STORAGE_KEY)
@@ -890,10 +791,7 @@
 
       if (!loadedFromLocal) {
         openAppDb(db => {
-          if (!db) {
-            ensureOwnerNamePrompt();
-            return;
-          }
+          if (!db) return;
           try {
             const tx = db.transaction('store', 'readonly');
             const req = tx.objectStore('store').get(STORAGE_KEY);
@@ -911,44 +809,18 @@
                   }
                 } catch (e) {}
               }
-              ensureOwnerNamePrompt();
             };
-            req.onerror = () => ensureOwnerNamePrompt();
-          } catch (e) {
-            ensureOwnerNamePrompt();
-          }
+          } catch (e) {}
         });
-      } else {
-        ensureOwnerNamePrompt();
       }
     }
 
     function saveState() {
       try {
-        if (state.deviceName && state.deviceName.trim()) {
-          state.deviceName = state.deviceName.trim();
-          localStorage.setItem(LOCKED_NAME_KEY, state.deviceName);
-        } else {
-          const savedName = (localStorage.getItem(LOCKED_NAME_KEY) || '').trim();
-          if (savedName) state.deviceName = savedName;
-        }
         const raw = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, raw);
         writeIndexedDbBackup(raw);
       } catch (e) {}
-    }
-
-    function syncDeviceInputsUI() {
-      const ownerBadge = document.getElementById('ui-owner-name-badge');
-      const statusEl = document.getElementById('sheet-sync-status');
-      const name = (state.deviceName || '').trim();
-      if (ownerBadge) {
-        ownerBadge.textContent = name || 'Chưa đặt tên';
-      }
-      if (statusEl) {
-        statusEl.textContent = '• Offline trên máy';
-        statusEl.className = 'text-[10px] font-extrabold text-emerald-700 truncate';
-      }
     }
 
     function getTrip() {
@@ -1103,7 +975,6 @@
       document.getElementById('home-total-trips').textContent = state.trips.length;
       document.getElementById('home-total-summary').textContent =
         grandMoney > 0 ? `${grandKg.toFixed(1)} kg • ${formatMoney(grandMoney)} đ` : `${grandKg.toFixed(1)} kg`;
-      syncDeviceInputsUI();
 
       if (state.batches.length === 0) {
         container.innerHTML = `
@@ -1129,43 +1000,7 @@
         else tripsByBatch.set(t.batchId, [t]);
       });
 
-      const batchThemes = [
-        {
-          card: 'border-2 border-sky-500 bg-sky-50/30 shadow-sm',
-          header: 'bg-sky-100/80 border-b-2 border-sky-300',
-          title: 'text-sky-950',
-          badge: 'bg-sky-700 text-white',
-          caret: 'text-sky-700',
-          accentStyle: 'border-left: 6px solid #0284c7;'
-        },
-        {
-          card: 'border-2 border-emerald-500 bg-emerald-50/30 shadow-sm',
-          header: 'bg-emerald-100/80 border-b-2 border-emerald-300',
-          title: 'text-emerald-950',
-          badge: 'bg-emerald-700 text-white',
-          caret: 'text-emerald-700',
-          accentStyle: 'border-left: 6px solid #059669;'
-        },
-        {
-          card: 'border-2 border-amber-500 bg-amber-50/30 shadow-sm',
-          header: 'bg-amber-100/80 border-b-2 border-amber-300',
-          title: 'text-amber-950',
-          badge: 'bg-amber-600 text-white',
-          caret: 'text-amber-700',
-          accentStyle: 'border-left: 6px solid #d97706;'
-        },
-        {
-          card: 'border-2 border-indigo-500 bg-indigo-50/30 shadow-sm',
-          header: 'bg-indigo-100/80 border-b-2 border-indigo-300',
-          title: 'text-indigo-950',
-          badge: 'bg-indigo-700 text-white',
-          caret: 'text-indigo-700',
-          accentStyle: 'border-left: 6px solid #4f46e5;'
-        }
-      ];
-
-      container.innerHTML = state.batches.map((batch, batchIdx) => {
-        const theme = batchThemes[batchIdx % batchThemes.length];
+      container.innerHTML = state.batches.map(batch => {
         const groupTrips = tripsByBatch.get(batch.id) || [];
         let groupKg = 0, groupBirds = 0, groupMoney = 0, groupCash = 0, groupBank = 0;
 
@@ -1242,15 +1077,15 @@
         );
 
         return `
-          <div style="${theme.accentStyle}" class="rounded-2xl ${theme.card} overflow-hidden">
-            <div class="${theme.header} p-3 space-y-2">
+          <div class="rounded-2xl border-2 border-slate-300 bg-white overflow-hidden">
+            <div class="bg-slate-50 p-3 border-b border-slate-200 space-y-2">
               <div onclick="toggleBatchCollapse('${batch.id}')" class="cursor-pointer space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-xs font-black ${theme.caret}">${isCollapsed ? '▶' : '▼'}</span>
-                    <h2 class="font-black text-base ${theme.title} truncate">${batch.name}</h2>
+                    <span class="text-xs font-black text-[#103c5c]">${isCollapsed ? '▶' : '▼'}</span>
+                    <h2 class="font-black text-base text-[#103c5c] truncate">${batch.name}</h2>
                   </div>
-                  <span class="text-[10px] font-extrabold ${theme.badge} px-2 py-0.5 rounded-full shrink-0">${groupTrips.length} xe</span>
+                  <span class="text-[10px] font-extrabold bg-[#103c5c] text-white px-2 py-0.5 rounded-full shrink-0">${groupTrips.length} xe</span>
                 </div>
 
                 <div class="flex items-center justify-between text-xs font-extrabold text-slate-700 tabular-nums">
@@ -1697,27 +1532,6 @@
       }
     }
 
-    function toggleAuto3() {
-      state.auto3Digits = !state.auto3Digits;
-      saveState();
-      syncAuto3UI();
-      showToast(state.auto3Digits ? 'Tự động 3 số: BẬT' : 'Tự động 3 số: TẮT');
-    }
-
-    function syncAuto3UI() {
-      const btn = document.getElementById('btn-auto3');
-      const inp = document.getElementById('main-weight-input');
-      if (state.auto3Digits) {
-        btn.className = 'px-2 text-[9px] font-black uppercase border-l border-slate-200 bg-emerald-50 text-emerald-700 flex flex-col items-center justify-center leading-tight shrink-0';
-        btn.innerHTML = '<span>Tự động</span><span>3 số: BẬT</span>';
-        inp.placeholder = 'VD: 345 → 34.5';
-      } else {
-        btn.className = 'px-2 text-[9px] font-black uppercase border-l border-slate-200 bg-slate-100 text-slate-600 flex flex-col items-center justify-center leading-tight shrink-0';
-        btn.innerHTML = '<span>Tự động</span><span>3 số: TẮT</span>';
-        inp.placeholder = 'Nhập số...';
-      }
-    }
-
     function openWebNumpad() {
       const trip = getTrip();
       if (trip && trip.isSaved) {
@@ -1745,7 +1559,7 @@
       openWebNumpad();
       const inp = document.getElementById('main-weight-input');
       if (!inp) return;
-      if (inp.value.length >= 8) return;
+      if (inp.value.length >= 3) return;
       inp.value = (inp.value || '') + d;
       handleMainWeightInput(inp);
     }
@@ -1896,7 +1710,7 @@
       const inputLbl = document.getElementById('ui-input-label');
       inputBox.className = 'flex items-stretch rounded-xl border-2 border-[#103c5c] bg-white overflow-hidden';
       inputLbl.className = 'text-[9px] font-extrabold text-[#103c5c] leading-none truncate';
-      inputLbl.textContent = isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân';
+      inputLbl.textContent = isSaved ? 'Nhập số cân (đã lưu — gõ để tiếp tục)' : 'Nhập số cân (3 số = kg, 1 số lẻ)';
 
       const activeCls = 'py-1 text-center border-b-[3px] border-white text-white flex items-center justify-center gap-1';
       const inactiveCls = 'py-1 text-center border-b-[3px] border-transparent text-blue-200/75 flex items-center justify-center gap-1';
@@ -1923,7 +1737,6 @@
       }
 
       syncToolbarButtons();
-      syncAuto3UI();
       refreshBadgesAndStats();
       renderGrid();
     }
@@ -2247,7 +2060,7 @@
         inp.value = '0';
         return;
       }
-      if (!raw.includes('.') && /^\d{3}$/.test(raw) && state.auto3Digits) {
+      if (!raw.includes('.') && /^\d{3}$/.test(raw)) {
         inp.value = (Math.round((parseInt(raw, 10) / 10) * 10) / 10).toFixed(1);
         return;
       }
@@ -2280,7 +2093,7 @@
         const raw = inp.value.replace(/,/g, '.').trim();
         let w = 0;
         if (raw !== '' && raw !== '0' && raw !== '0.0') {
-          if (!raw.includes('.') && /^\d{3}$/.test(raw) && state.auto3Digits) {
+          if (!raw.includes('.') && /^\d{3}$/.test(raw)) {
             w = Math.round((parseInt(raw, 10) / 10) * 10) / 10;
           } else {
             const parsed = parseFloat(raw);

@@ -538,6 +538,10 @@
       <input id="input-batch-name" type="text" placeholder="VD: Đợt bắt 14/12"
         onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveBatchModal(); }"
         class="w-full py-2 px-3 rounded-xl border-2 border-[#103c5c] font-bold text-slate-900 focus:outline-none">
+      <div>
+        <div class="text-[11px] font-bold text-slate-600 mb-1.5">Màu nhận diện nhóm:</div>
+        <div id="batch-color-picker" class="grid grid-cols-6 gap-1.5"></div>
+      </div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="closeModal('modal-batch')" class="py-2 rounded-xl bg-slate-100 font-bold text-xs text-slate-700">Hủy</button>
         <button type="button" onclick="saveBatchModal()" class="py-2 rounded-xl bg-[#103c5c] font-bold text-xs text-white">Lưu nhóm</button>
@@ -653,7 +657,63 @@
     let duckBirdsPerCage = 4;
 
     let editingCardIdx = null;
+    const BATCH_PALETTES = [
+      {
+        key: 'sky',
+        label: 'Xanh dương',
+        swatch: '#0284c7',
+        cardBorder: 'border-[#0284c7]',
+        headerBg: 'bg-sky-50 border-sky-200',
+        titleText: 'text-sky-900',
+        badgeBg: 'bg-[#0284c7] text-white',
+        bodyBg: 'bg-sky-50/40',
+        tripBorder: 'border-sky-200'
+      },
+      {
+        key: 'emerald',
+        label: 'Xanh ngọc',
+        swatch: '#059669',
+        cardBorder: 'border-[#059669]',
+        headerBg: 'bg-emerald-50 border-emerald-200',
+        titleText: 'text-emerald-900',
+        badgeBg: 'bg-[#059669] text-white',
+        bodyBg: 'bg-emerald-50/40',
+        tripBorder: 'border-emerald-200'
+      },
+      {
+        key: 'amber',
+        label: 'Vàng cam',
+        swatch: '#d97706',
+        cardBorder: 'border-[#d97706]',
+        headerBg: 'bg-amber-50 border-amber-200',
+        titleText: 'text-amber-950',
+        badgeBg: 'bg-[#d97706] text-white',
+        bodyBg: 'bg-amber-50/40',
+        tripBorder: 'border-amber-200'
+      },
+      {
+        key: 'indigo',
+        label: 'Tím chàm',
+        swatch: '#4f46e5',
+        cardBorder: 'border-[#4f46e5]',
+        headerBg: 'bg-indigo-50 border-indigo-200',
+        titleText: 'text-indigo-950',
+        badgeBg: 'bg-[#4f46e5] text-white',
+        bodyBg: 'bg-indigo-50/40',
+        tripBorder: 'border-indigo-200'
+      }
+    ];
+
+    function getBatchPalette(batch, index = 0) {
+      if (batch && batch.colorKey) {
+        const found = BATCH_PALETTES.find(p => p.key === batch.colorKey);
+        if (found) return found;
+      }
+      return BATCH_PALETTES[index % BATCH_PALETTES.length];
+    }
+
     let editingBatchId = null;
+    let selectedBatchColorKey = BATCH_PALETTES[0].key;
     let deletingBatchId = null;
     let deletingTripId = null;
     let pendingAfterUnlock = null;
@@ -670,10 +730,12 @@
       return `Đợt bắt ${now.getDate()}/${now.getMonth() + 1}`;
     }
 
-    function newBatch(name) {
+    function newBatch(name, colorKey) {
+      const autoColor = colorKey || BATCH_PALETTES[state.batches.length % BATCH_PALETTES.length].key;
       return {
         id: 'batch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         name: name || defaultBatchName(),
+        colorKey: autoColor,
         createdAt: new Date().toISOString(),
         collapsed: false
       };
@@ -1000,7 +1062,8 @@
         else tripsByBatch.set(t.batchId, [t]);
       });
 
-      container.innerHTML = state.batches.map(batch => {
+      container.innerHTML = state.batches.map((batch, batchIdx) => {
+        const pal = getBatchPalette(batch, batchIdx);
         const groupTrips = tripsByBatch.get(batch.id) || [];
         let groupKg = 0, groupBirds = 0, groupMoney = 0, groupCash = 0, groupBank = 0;
 
@@ -1048,7 +1111,7 @@
                 }
 
                 return `
-                  <div class="rounded-xl border border-slate-200 bg-white flex items-stretch overflow-hidden">
+                  <div class="rounded-xl border ${pal.tripBorder} bg-white flex items-stretch overflow-hidden">
                     <div onclick="openTripWeighScreen('${t.id}')"
                       class="flex-1 min-w-0 p-3 active:bg-blue-50 cursor-pointer flex items-center justify-between gap-2">
                       <div class="min-w-0 flex-1">
@@ -1077,15 +1140,16 @@
         );
 
         return `
-          <div class="rounded-2xl border-2 border-slate-300 bg-white overflow-hidden">
-            <div class="bg-slate-50 p-3 border-b border-slate-200 space-y-2">
+          <div class="rounded-2xl border-2 ${pal.cardBorder} bg-white overflow-hidden" style="border-left-width: 6px; border-left-color: ${pal.swatch};">
+            <div class="${pal.headerBg} p-3 border-b space-y-2">
               <div onclick="toggleBatchCollapse('${batch.id}')" class="cursor-pointer space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="text-xs font-black text-[#103c5c]">${isCollapsed ? '▶' : '▼'}</span>
-                    <h2 class="font-black text-base text-[#103c5c] truncate">${batch.name}</h2>
+                    <span class="w-3 h-3 rounded-full shrink-0 border border-white/80" style="background:${pal.swatch}"></span>
+                    <span class="text-xs font-black ${pal.titleText}">${isCollapsed ? '▶' : '▼'}</span>
+                    <h2 class="font-black text-base ${pal.titleText} truncate">${batch.name}</h2>
                   </div>
-                  <span class="text-[10px] font-extrabold bg-[#103c5c] text-white px-2 py-0.5 rounded-full shrink-0">${groupTrips.length} xe</span>
+                  <span class="text-[10px] font-extrabold ${pal.badgeBg} px-2 py-0.5 rounded-full shrink-0">${groupTrips.length} xe</span>
                 </div>
 
                 <div class="flex items-center justify-between text-xs font-extrabold text-slate-700 tabular-nums">
@@ -1129,7 +1193,7 @@
               </div>
             </div>
 
-            ${isCollapsed ? '' : `<div class="p-2.5 space-y-2 bg-slate-100/60">${tripsHtml}</div>`}
+            ${isCollapsed ? '' : `<div class="p-2.5 space-y-2 ${pal.bodyBg}">${tripsHtml}</div>`}
           </div>
         `;
       }).join('');
@@ -1143,20 +1207,44 @@
       renderHomeScreen();
     }
 
+    function renderBatchColorPicker() {
+      const el = document.getElementById('batch-color-picker');
+      if (!el) return;
+      el.innerHTML = BATCH_PALETTES.map(p => {
+        const active = selectedBatchColorKey === p.key;
+        return `
+          <button type="button" onclick="selectBatchColor('${p.key}')" title="${p.label}"
+            class="h-8 rounded-xl flex items-center justify-center border-2 transition ${active ? 'border-slate-900 scale-105 ring-2 ring-slate-300' : 'border-white opacity-85'}">
+            <span class="w-5 h-5 rounded-full" style="background:${p.swatch}"></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectBatchColor(key) {
+      selectedBatchColorKey = key;
+      renderBatchColorPicker();
+    }
+
     function openCreateBatchModal() {
       editingBatchId = null;
+      selectedBatchColorKey = BATCH_PALETTES[state.batches.length % BATCH_PALETTES.length].key;
       document.getElementById('modal-batch-title').textContent = 'Tạo nhóm / đợt cân mới';
       document.getElementById('input-batch-name').value = `${defaultBatchName()} (#${state.batches.length + 1})`;
+      renderBatchColorPicker();
       openModal('modal-batch');
       setTimeout(() => document.getElementById('input-batch-name').select(), 40);
     }
 
     function openEditBatchModal(batchId) {
-      const b = state.batches.find(x => x.id === batchId);
-      if (!b) return;
+      const idx = state.batches.findIndex(x => x.id === batchId);
+      if (idx === -1) return;
+      const b = state.batches[idx];
       editingBatchId = batchId;
-      document.getElementById('modal-batch-title').textContent = 'Đổi tên nhóm / đợt cân';
+      selectedBatchColorKey = getBatchPalette(b, idx).key;
+      document.getElementById('modal-batch-title').textContent = 'Sửa nhóm / màu nhóm';
       document.getElementById('input-batch-name').value = b.name;
+      renderBatchColorPicker();
       openModal('modal-batch');
       setTimeout(() => document.getElementById('input-batch-name').select(), 40);
     }
@@ -1170,13 +1258,16 @@
 
       if (editingBatchId) {
         const b = state.batches.find(x => x.id === editingBatchId);
-        if (b) b.name = name;
+        if (b) {
+          b.name = name;
+          b.colorKey = selectedBatchColorKey;
+        }
         saveState();
         closeModal('modal-batch');
         renderHomeScreen();
-        showToast('Đã đổi tên nhóm');
+        showToast('Đã cập nhật nhóm & màu');
       } else {
-        const b = newBatch(name);
+        const b = newBatch(name, selectedBatchColorKey);
         state.batches.unshift(b);
         saveState();
         closeModal('modal-batch');
